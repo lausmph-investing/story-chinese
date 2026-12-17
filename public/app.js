@@ -56,6 +56,7 @@ function home(){
   <div class="tiles">
     <a class="tile" href="#math" style="--c:var(--math)"><span class="big fun">口算练习</span><span>加减乘除、钟表、应用题，题目自动出，做不完<br><small>答对率：${pct(P.math)}（${P.math.t} 题）</small></span></a>
     <a class="tile" href="#words" style="--c:var(--red)"><span class="big fun">字词练习</span><span>认拼音、找偏旁、选词填空，${S.reduce((n,s)=>n+s.words.length,0)} 个词、${S.reduce((n,s)=>n+s.zi.length,0)} 个生字<br><small>答对率：${pct(P.words)}（${P.words.t} 题）</small></span></a>
+    <a class="tile" href="#exam" style="--c:#1f9d55"><span class="big fun">考试卷</span><span>每级都有语文、数学、科学卷，交卷马上打分，错题有讲解，还能打印</span></a>
     <a class="tile" href="#learn" style="--c:var(--phy)"><span class="big fun">学习资料</span><span>方老师讲课：语文、数学、科学，从第1级到第${Math.max(...LS.map(l=>l.lv))}级，${LS.length} 节课<br><small>已学会 ${LS.filter(l=>P.done[l.id]).length} 节</small></span></a>
   </div>
   <h2 class="h2">故事</h2>
@@ -119,6 +120,16 @@ const GEN={
   if(k===5){const a=rnd(20,60),b=rnd(5,18);return{q:`一根绳子长 ${a} 米，剪去 ${b} 米，还剩多少米？`,ans:[a-b],how:`“剪去”“还剩”用减法：${a} − ${b} = ${a-b}（米）。`}}
   const a=rnd(2,9);return{q:`一个正方形花坛，每条边长 ${a} 米，它的周长是多少米？`,ans:[a*4],how:`正方形有 4 条一样长的边，周长 = 边长 × 4：${a} × 4 = ${a*4}（米）。`}}
 };
+const r1=x=>Math.round(x*100)/100;
+Object.assign(GEN,{
+'三位数乘一位数':()=>{const a=rnd(102,489),b=rnd(2,9);return{q:`${a} × ${b} = ?`,ans:[a*b],how:`竖式从个位乘起：${a%10} × ${b} = ${a%10*b}，满几十就向前一位进几；再乘十位、百位。结果是 ${a*b}。可以估一估：${a} 接近 ${Math.round(a/100)*100}，${Math.round(a/100)*100} × ${b} = ${Math.round(a/100)*100*b}，答案应该在它附近。`}},
+'小数加减':()=>{const a=rnd(11,99)/10,b=rnd(11,99)/10;if(Math.random()<.5)return{q:`${a} + ${b} = ?`,ans:[r1(a+b)],how:`小数点对齐，从最低位算起：${a} + ${b} = ${r1(a+b)}。`};const x=Math.max(a,b),y=Math.min(a,b);return{q:`${x} − ${y} = ?`,ans:[r1(x-y)],how:`小数点对齐，从最低位算起，不够减就退位：${x} − ${y} = ${r1(x-y)}。`}},
+'小数乘法':()=>{const a=rnd(11,59)/10,b=rnd(2,9);return{q:`${a} × ${b} = ?`,ans:[r1(a*b)],how:`先按整数算：${Math.round(a*10)} × ${b} = ${Math.round(a*10)*b}。${a} 有一位小数，所以积也点一位小数：${r1(a*b)}。`}},
+'解方程':()=>{const x=rnd(2,20),a=rnd(2,9);if(Math.random()<.5)return{q:`${a}x = ${a*x}，x = ?`,ans:[x],how:`等号两边同时除以 ${a}：x = ${a*x} ÷ ${a} = ${x}。检验：${a} × ${x} = ${a*x}。`};const b=rnd(3,30);return{q:`x + ${b} = ${x+b}，x = ?`,ans:[x],how:`等号两边同时减去 ${b}：x = ${x+b} − ${b} = ${x}。`}},
+'百分数':()=>{const n=pick([40,60,80,120,200,300,500]),p=pick([10,20,25,50,75]);return{q:`${n} 的 ${p}% 是多少？`,ans:[r1(n*p/100)],how:`求一个数的百分之几，用乘法：${n} × ${p}% = ${n} × ${p/100} = ${r1(n*p/100)}。`}},
+'圆的周长':()=>{const r=rnd(1,10);return{q:`半径 ${r} 厘米的圆，周长是多少厘米？（π 取 3.14）`,ans:[r1(6.28*r)],how:`C = 2πr = 2 × 3.14 × ${r} = ${r1(6.28*r)}（厘米）。`}},
+'圆的面积':()=>{const r=rnd(1,10);return{q:`半径 ${r} 米的圆，面积是多少平方米？（π 取 3.14）`,ans:[r1(3.14*r*r)],how:`S = πr² = 3.14 × ${r} × ${r} = ${r1(3.14*r*r)}（平方米）。`}}
+});
 const LV=Object.keys(GEN);
 let M={lv:LV[0],cur:null,tries:0,streak:0};
 
@@ -135,13 +146,13 @@ function newM(){M.cur=GEN[M.lv]();M.tries=0;drawM();$('mt').innerHTML=teach(M.st
 function drawM(){
   const c=M.cur,lab=c.labels||['答案'];
   CTX=`口算练习（${M.lv}），当前题目：${c.q}。正确答案：${c.ans.join('，余数 ')}（不要直接告诉她答案，先引导）。解题思路：${plain(c.how)}`;
-  $('mq').innerHTML=`<p class="mq">${c.q}</p><form id="mf" class="mform">${lab.map((l,i)=>`<label>${l}<input id="ma${i}" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></label>`).join('')}<button class="go">检查</button><button type="button" class="alt" id="skip">换一题</button></form><div id="mr"></div>`;
+  $('mq').innerHTML=`<p class="mq">${c.q}</p><form id="mf" class="mform">${lab.map((l,i)=>`<label>${l}<input id="ma${i}" inputmode="decimal" autocomplete="off"></label>`).join('')}<button class="go">检查</button><button type="button" class="alt" id="skip">换一题</button></form><div id="mr"></div>`;
   $('ma0').focus({preventScroll:true});
   $('skip').onclick=newM;
   $('mf').onsubmit=e=>{e.preventDefault();
-    const v=c.ans.map((_,i)=>parseInt($('ma'+i).value,10));
+    const v=c.ans.map((_,i)=>parseFloat($('ma'+i).value));
     if(v.some(isNaN))return;
-    const ok=v.every((x,i)=>x===c.ans[i]);
+    const ok=v.every((x,i)=>Math.abs(x-c.ans[i])<1e-6);
     if(M.tries===0){P.math.t++;if(ok)P.math.r++;save()}
     M.tries++;
     if(ok){M.streak++;say('答对了');$('mr').innerHTML=`<div class="fb ok">答对了！</div><button class="go" id="nx">下一题</button>`;$('nx').onclick=newM;$('nx').focus();$('mt').innerHTML=teach(c.how)}
@@ -247,6 +258,66 @@ function lquiz(l){
   const r=$('lredo');if(r)r.onclick=()=>{P.ls[l.id]={};save();lquiz(l)};
 }
 
+/* ---------- 考试卷 ---------- */
+const EXG={1:['20以内加减'],2:['100以内加减','乘法口诀'],3:['除法','有余数的除法','三位数乘一位数','认钟表','应用题'],4:['三位数乘一位数','小数加减','有余数的除法','应用题'],5:['小数乘法','解方程','小数加减','应用题'],6:['百分数','圆的周长','圆的面积','解方程']};
+const EXS=['语文','数学','科学'];
+P.ex=P.ex||{};
+let E=null;
+function examList(){
+  CTX='考试卷目录页。';
+  app.innerHTML=`<main class="wrap"><h2 class="h2">考试卷</h2>
+  <p>每一级都有语文、数学、科学三张卷子。每次打开都是新的一套题，交卷后马上打分，方老师会讲错题。</p>
+  <div class="exgrid">${[1,2,3,4,5,6].map(lv=>`<div class="pane exlv"><h3 class="fun">第${lv}级 · ${LVN[lv]}</h3>${EXS.map(sb=>{const b=P.ex[lv+sb];return `<a class="exbtn" href="#exam-${lv}-${EXS.indexOf(sb)}" style="--c:${SUBC[sb]}"><span>${sb}卷</span><small>${b!=null?'最好成绩 '+b+' 分':'还没考'}</small></a>`}).join('')}</div>`).join('')}</div>
+  <div class="nav"><a href="#">← 回到目录</a><a href="#learn">去学习资料复习 →</a></div></main>`;
+}
+function makePaper(lv,sb){
+  const qs=[];
+  const lq=LS.filter(l=>l.lv===lv&&l.sub===sb).flatMap(l=>l.qs.map(q=>({type:'mc',q:q[0],opts:q[1],ans:q[2],how:q[3],from:l})));
+  qs.push(...shuffle(lq));
+  if(sb==='语文'){for(let k=0;k<8;k++){let c;for(let t=0;t<6&&!(c&&c.ans>=0&&c.opts.length===3);t++)c=pick(WGEN)();qs.push({type:'mc',q:c.q,opts:c.opts,ans:c.ans,how:c.how})}}
+  if(sb==='数学'){const g=EXG[lv];for(let k=0;k<8;k++){const c=GEN[g[k%g.length]]();qs.push({type:'fill',q:c.q,ans:c.ans,labels:c.labels||['答案'],how:c.how})}}
+  if(sb==='科学'){const sq=S.filter(s=>s.sub!=='数学').flatMap(s=>s.qs.map(q=>({type:'mc',q:q[0],opts:q[1],ans:q[2],how:q[3],story:s})));qs.push(...shuffle(sq).slice(0,4))}
+  return qs;
+}
+function exam(lv,sb){
+  if(!E||E.lv!==lv||E.sb!==sb||E.done&&E.fresh)E={lv,sb,qs:makePaper(lv,sb),a:{},t0:Date.now(),done:false};
+  E.fresh=false;
+  CTX=`第${lv}级${sb}考试卷。${E.done?'已经交卷，可以讲解错题。题目：'+E.qs.map((q,i)=>(i+1)+'. '+plain(q.q)+' 正确答案：'+(q.type==='mc'?q.opts[q.ans]:q.ans.join('，余数 '))).join('；'):'正在考试中：请不要告诉她任何题目的答案，只鼓励她认真思考、交卷后再讲解。'}`;
+  const n=E.qs.length,per=100/n;
+  const body=E.qs.map((q,i)=>{
+    const st=E.a[i];
+    let inner;
+    if(q.type==='mc')inner=`<div class="opts">${q.opts.map((o,j)=>{let c='';if(E.done){if(j===q.ans)c='right';else if(st===j)c='wrong'}else if(st===j)c='picked';return `<button data-i="${i}" data-o="${j}" class="${c}" ${E.done?'disabled':''}>${'ABCD'[j]}. ${o}</button>`}).join('')}</div>`;
+    else inner=`<div class="mform">${q.labels.map((l,k)=>`<label>${l}<input data-i="${i}" data-k="${k}" inputmode="decimal" autocomplete="off" value="${st&&st[k]!=null?esc(String(st[k])):''}" ${E.done?'disabled':''}></label>`).join('')}</div>`;
+    const ok=E.done&&right(q,st);
+    const res=E.done?(ok?`<div class="fb ok">✓ 答对了</div>`:teach(`正确答案：${q.type==='mc'?q.opts[q.ans]:q.ans.join('，余数 ')}。${q.how}${q.from?`<br><a href="#l-${q.from.id}">复习：${q.from.t}</a>`:''}${q.story?`<br><a href="#${q.story.id}">复习故事：${q.story.title}</a>`:''}`)):'';
+    return `<li class="q exq${E.done?(ok?' good':' bad'):''}"><p>${q.q}</p>${inner}${res}</li>`;
+  }).join('');
+  let head;
+  if(E.done){const sc=E.score;const wrongL=[...new Set(E.qs.filter((q,i)=>q.from&&!right(q,E.a[i])).map(q=>q.from.t))];
+    head=`<div class="score"><span class="big fun">${sc} 分</span><span>用时 ${Math.round(E.secs/60)} 分钟 · 答对 ${E.qs.filter((q,i)=>right(q,E.a[i])).length} / ${n} 题</span></div>${teach(sc>=90?'太棒了！你学得真扎实！':sc>=70?'不错哦！看看下面的错题讲解，下次一定更好。':'没关系，考试是为了找到还不会的地方。'+(wrongL.length?'先去复习：'+wrongL.join('、')+'。':'看看下面的讲解吧。'))}`}
+  else head=`<div class="exbar"><span>共 ${n} 题，每题 ${Math.round(per*10)/10} 分</span><span id="clock">用时 0:00</span></div>`;
+  app.innerHTML=`<main class="wrap exam" style="--c:${SUBC[sb]}"><p class="crumb"><a href="#exam">考试卷</a> › 第${lv}级</p><h2 class="h2">第${lv}级 · ${sb}卷</h2>
+  <p class="printonly">姓名：＿＿＿＿＿＿　日期：＿＿＿＿＿＿　得分：＿＿＿＿</p>
+  ${head}<ol class="exlist">${body}</ol>
+  <div class="row noprint">${E.done?`<button class="go" id="again">再考一套新题</button>`:`<button class="go" id="submit">交卷</button>`}<button class="alt" id="print">打印这张卷子</button></div>
+  <div class="nav noprint"><a href="#exam">← 回到考试卷</a></div></main>`;
+  app.querySelectorAll('.exam [data-o]').forEach(b=>b.onclick=()=>{E.a[+b.dataset.i]=+b.dataset.o;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('picked',x===b))});
+  app.querySelectorAll('.exam input[data-i]').forEach(inp=>inp.oninput=()=>{const i=+inp.dataset.i;(E.a[i]=E.a[i]||[])[+inp.dataset.k]=inp.value});
+  const pr=$('print');pr.onclick=()=>{try{window.print()}catch(e){}};
+  if(E.done){$('again').onclick=()=>{E.fresh=true;exam(lv,sb);scrollTo(0,0)};return}
+  $('submit').onclick=()=>{
+    const left=E.qs.filter((q,i)=>E.a[i]==null||(q.type==='fill'&&!(E.a[i]||[]).some(v=>v!==''))).length;
+    if(left&&!$('submit').dataset.sure){$('submit').dataset.sure=1;$('submit').textContent=`还有 ${left} 题没做，确定交卷？`;return}
+    E.done=true;E.secs=(Date.now()-E.t0)/1000;
+    E.score=Math.round(E.qs.filter((q,i)=>right(q,E.a[i])).length*per);
+    const k=lv+sb;P.ex[k]=Math.max(P.ex[k]||0,E.score);save();
+    exam(lv,sb);scrollTo(0,0);
+  };
+  clearInterval(window.__clk);window.__clk=setInterval(()=>{const c=$('clock');if(!c||E.done){clearInterval(window.__clk);return}const s=Math.floor((Date.now()-E.t0)/1000);c.textContent=`用时 ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},1000);
+}
+function right(q,st){if(st==null)return false;if(q.type==='mc')return st===q.ans;return q.ans.every((v,k)=>Math.abs(parseFloat(st[k])-v)<1e-6)}
+
 /* ---------- AI 老师 ---------- */
 const CK=KEY+'-chat';
 let chat=[];try{chat=JSON.parse(sessionStorage.getItem(CK)||'[]')}catch(e){}
@@ -284,7 +355,8 @@ $('askQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isC
 /* ---------- 路由 ---------- */
 function route(){hush();const h=location.hash.slice(1);const s=S.find(x=>x.id===h);
   const ls=h.startsWith('l-')&&LS.find(x=>x.id===h.slice(2));
-  if(s)story(s);else if(ls)lesson(ls);else if(h==='learn')learn();else if(h==='math')math();else if(h==='words')words();else if(h==='library')library();else home();
+  const em=h.match(/^exam-([1-6])-([0-2])$/);
+  if(s)story(s);else if(ls)lesson(ls);else if(em)exam(+em[1],EXS[+em[2]]);else if(h==='exam')examList();else if(h==='learn')learn();else if(h==='math')math();else if(h==='words')words();else if(h==='library')library();else home();
   if(!s&&!ls)scrollTo(0,0)}
 let py=true;try{py=localStorage.getItem(KEY+'-py')!=='0'}catch(e){}
 const pb=$('pyBtn');
