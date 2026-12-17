@@ -1,0 +1,206 @@
+{
+const S=window.STORIES;
+const COL={'数学':'var(--math)','物理':'var(--phy)','化学':'var(--chem)'};
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- 图片 ---------- */
+const T=(x,y,s,t,c='#fff',a='middle')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${c}" text-anchor="${a}" font-family="Arial,sans-serif" font-weight="bold">${t}</text>`;
+const PIC={
+s1:`<svg viewBox="0 0 300 160"><g fill="#7a4a1d">${[0,1,2].map(g=>[0,1,2,3].map(i=>`<ellipse cx="${55+g*95+(i%2)*22}" cy="${85+Math.floor(i/2)*30}" rx="10" ry="14"/>`).join('')).join('')}</g><g fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 5">${[0,1,2].map(g=>`<rect x="${36+g*95}" y="62" width="62" height="70" rx="14"/>`).join('')}</g>${['哥哥','姐姐','弟弟'].map((n,g)=>T(67+g*95,152,15,n)).join('')}${T(150,36,24,'12 ÷ 3 = 4')}</svg>`,
+s2:`<svg viewBox="0 0 300 160"><ellipse cx="90" cy="26" rx="60" ry="16" fill="#1b2240" opacity=".45"/><ellipse cx="220" cy="22" rx="50" ry="14" fill="#1b2240" opacity=".45"/><g fill="#1b2240">${[0,1,2,3].map(r=>[0,1,2,3,4].map(c=>`<g transform="translate(${70+c*40} ${62+r*24})"><circle r="5"/><circle cx="8" r="4"/><circle cx="-8" r="6"/></g>`).join('')).join('')}</g>${T(28,110,17,'4行')}${T(150,155,17,'每行 5 只 · 5 × 4 = 20')}</svg>`,
+s3:`<svg viewBox="0 0 300 160"><circle cx="50" cy="40" r="22" fill="#ffd23f"/><line x1="0" y1="130" x2="300" y2="130" stroke="#fff" stroke-width="3"/><g stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"><circle cx="140" cy="62" r="10" fill="#fff"/><line x1="140" y1="72" x2="140" y2="104"/><line x1="140" y1="104" x2="130" y2="130"/><line x1="140" y1="104" x2="150" y2="130"/><line x1="140" y1="82" x2="126" y2="96"/><line x1="140" y1="82" x2="154" y2="96"/></g><path d="M140 130 L270 138 L272 146 L140 134Z" fill="#1b2240" opacity=".6"/><line x1="58" y1="48" x2="135" y2="70" stroke="#ffd23f" stroke-dasharray="5 4" stroke-width="2"/>${T(230,122,16,'影子')}</svg>`,
+s4:`<svg viewBox="0 0 300 160"><path d="M30 60 H270 L250 150 H50Z" fill="#bfe6ff"/><g transform="translate(100 52)"><ellipse rx="22" ry="12" fill="#ffd23f"/><circle cx="16" cy="-12" r="9" fill="#ffd23f"/><path d="M24 -12 l9 3 -9 3z" fill="#ff5a36"/></g><rect x="170" y="48" width="50" height="16" rx="4" fill="#b07a3d"/><g transform="translate(110 132) rotate(-12)"><rect width="34" height="5" fill="#666"/><rect x="-4" y="-3" width="6" height="11" fill="#666"/></g><ellipse cx="200" cy="138" rx="16" ry="10" fill="#888"/>${T(100,30,15,'浮 ↑')}${T(160,122,15,'沉 ↓','#1b2240')}</svg>`,
+s5:`<svg viewBox="0 0 300 160"><circle cx="40" cy="36" r="20" fill="#ffd23f"/><g fill="#fff"><circle cx="200" cy="34" r="18"/><circle cx="225" cy="28" r="22"/><circle cx="250" cy="36" r="16"/><rect x="190" y="34" width="70" height="18" rx="9"/></g><g fill="#bfe6ff">${[0,1,2,3].map(i=>`<path d="M${205+i*15} ${66+(i%2)*12} q4 8 0 12 q-4 -4 0 -12z"/>`).join('')}</g><ellipse cx="110" cy="138" rx="80" ry="14" fill="#bfe6ff"/><g fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 5"><path d="M110 120 Q120 70 180 50"/></g>${T(125,80,14,'水蒸气↑')}${T(110,143,14,'池塘','#1b2240')}${T(262,100,14,'雨↓')}</svg>`,
+s6:`<svg viewBox="0 0 300 160"><path d="M120 150 L130 80 H170 L180 150Z" fill="#fff" opacity=".9"/><rect x="132" y="66" width="36" height="16" rx="4" fill="#fff" opacity=".9"/><path d="M124 150 L130 112 H170 L176 150Z" fill="#ff5a36"/><g fill="#ff5a36" opacity=".9">${[[150,50,10],[136,34,7],[164,30,8],[150,16,6],[124,54,6],[178,52,7],[142,62,5],[160,60,6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>${T(60,110,15,'小苏打')}${T(240,110,15,'白醋')}</svg>`,
+s7:`<svg viewBox="0 0 300 160"><circle cx="150" cy="80" r="66" fill="#fff"/><circle cx="150" cy="80" r="66" fill="none" stroke="#1b2240" stroke-width="5"/>${[...Array(12)].map((_,i)=>{const a=(i+1)*Math.PI/6-Math.PI/2;return T(150+Math.cos(a)*52,85+Math.sin(a)*52,14,i+1,'#1b2240')}).join('')}<line x1="150" y1="80" x2="${150+Math.cos(25/60*2*Math.PI-Math.PI/2)*48}" y2="${80+Math.sin(25/60*2*Math.PI-Math.PI/2)*48}" stroke="#ff5a36" stroke-width="4" stroke-linecap="round"/><line x1="150" y1="80" x2="${150+Math.cos((7+25/60)/12*2*Math.PI-Math.PI/2)*30}" y2="${80+Math.sin((7+25/60)/12*2*Math.PI-Math.PI/2)*30}" stroke="#1b2240" stroke-width="7" stroke-linecap="round"/><circle cx="150" cy="80" r="5" fill="#1b2240"/>${T(258,40,15,'7:25')}</svg>`,
+s8:`<svg viewBox="0 0 300 160"><rect x="95" y="25" width="110" height="110" fill="#9be38f" stroke="#7a4a1d" stroke-width="6" stroke-dasharray="4 6"/><g fill="#ff5a36">${[[150,80,8],[130,65,5],[170,95,6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>${T(150,18,15,'5 米')}${T(150,155,15,'5 米')}${T(70,85,15,'5 米')}${T(232,85,15,'5 米')}</svg>`,
+s9:`<svg viewBox="0 0 300 160"><rect x="70" y="70" width="160" height="70" rx="8" fill="#b07a3d"/><ellipse cx="150" cy="105" rx="30" ry="18" fill="#5a3a16"/><path d="M70 85 Q150 60 230 85" stroke="#ffd23f" stroke-width="4" fill="none"/><path d="M70 85 Q150 110 230 85" stroke="#ffd23f" stroke-width="2" fill="none" opacity=".6"/><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M120 40 q10 -10 20 0"/><path d="M110 28 q20 -18 40 0"/><path d="M160 40 q10 -10 20 0"/></g>${T(240,40,16,'嗡嗡')}</svg>`,
+s10:`<svg viewBox="0 0 300 160"><path d="M80 30 A50 50 0 0 0 80 130" fill="none" stroke="#ff5a36" stroke-width="26"/><rect x="80" y="17" width="40" height="26" fill="#ff5a36"/><rect x="80" y="117" width="40" height="26" fill="#2f7df6"/>${T(100,36,14,'N')}${T(100,136,14,'S')}<g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><rect x="140" y="22" width="40" height="16" rx="8"/><rect x="140" y="122" width="40" height="16" rx="8"/><rect x="190" y="22" width="40" height="16" rx="8"/></g>${T(240,90,15,'回形针')}</svg>`,
+s11:`<svg viewBox="0 0 300 160"><path d="M100 30 L110 145 H190 L200 30Z" fill="#fff" opacity=".9"/><path d="M103 60 L110 145 H190 L197 60Z" fill="#bfe6ff"/><g fill="#fff">${[...Array(18)].map((_,i)=>`<circle cx="${118+(i*37)%66}" cy="${72+(i*23)%64}" r="2.5"/>`).join('')}</g><line x1="180" y1="15" x2="150" y2="120" stroke="#7a4a1d" stroke-width="6" stroke-linecap="round"/>${T(250,70,15,'糖')}${T(250,95,13,'不见了?')}</svg>`,
+s12:`<svg viewBox="0 0 300 160"><rect x="40" y="70" width="170" height="16" rx="3" fill="#9aa0a6"/><path d="M210 70 L250 78 L210 86Z" fill="#9aa0a6"/><rect x="30" y="58" width="12" height="40" rx="3" fill="#9aa0a6"/><g fill="#a0461e">${[[70,74,6],[95,80,8],[120,72,5],[150,79,7],[180,75,6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>${T(110,125,16,'铁 + 水 + 氧气 → 铁锈')}</svg>`
+};
+const TEACHER=`<svg viewBox="0 0 80 80" class="tav" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#ffd23f"/><circle cx="40" cy="44" r="22" fill="#ffd9b3"/><path d="M18 40 Q20 16 40 16 Q60 16 62 40 Q56 26 40 26 Q24 26 18 40Z" fill="#3a2a1a"/><g fill="none" stroke="#1b2240" stroke-width="2.5"><circle cx="31" cy="44" r="6"/><circle cx="49" cy="44" r="6"/><line x1="37" y1="44" x2="43" y2="44"/></g><path d="M32 56 Q40 62 48 56" stroke="#e0412a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+const teach=(html,id='')=>`<div class="teacher"${id?` id="${id}"`:''}>${TEACHER}<div class="bub"><b>方老师</b>${html}</div></div>`;
+
+/* ---------- 存储 ---------- */
+const KEY='ywkx-v2';
+let P={st:{},math:{r:0,t:0},words:{r:0,t:0}};
+try{Object.assign(P,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const starsOf=s=>{const a=P.st[s.id]||{};return s.qs.filter((q,i)=>a[i]&&a[i].first===q[2]).length};
+const totalQ=S.reduce((n,s)=>n+s.qs.length,0);
+const total=()=>S.reduce((n,s)=>n+starsOf(s),0);
+
+/* ---------- 朗读 ---------- */
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+const plain=t=>t.replace(/<[^>]+>/g,'').replace(/[\[\]]/g,'');
+
+const app=$('app');
+let filter='全部';
+const para=(t,s)=>t.replace(/\[([^\]]+)\]/g,(m,w)=>{const x=s.words.find(v=>v[0]===w);return `<mark data-say="${w}"><ruby>${w}<rt>${x?x[1]:''}</rt></ruby></mark>`});
+const bindSay=root=>root.querySelectorAll('[data-say]').forEach(e=>e.onclick=()=>say(e.dataset.say));
+
+/* ---------- 首页 ---------- */
+function home(){
+  const subs=['全部','数学','物理','化学'];
+  const pct=o=>o.t?Math.round(o.r/o.t*100)+'%':'还没做';
+  app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>故事里的语文课</h1><p>读数学、物理、化学的小故事，听方老师讲知识，认生字、做练习。答对一题，得一颗星！</p><span class="stars">我的星星：${total()} / ${totalQ}</span></div>${teach('你好！我是方老师。先挑一个故事读一读，读完我给你讲里面的知识。也可以去“口算练习”和“字词练习”，题目做不完哦！')}</div></header>
+  <main class="wrap">
+  <div class="tiles">
+    <a class="tile" href="#math" style="--c:var(--math)"><span class="big fun">口算练习</span><span>加减乘除、钟表、应用题，题目自动出，做不完<br><small>答对率：${pct(P.math)}（${P.math.t} 题）</small></span></a>
+    <a class="tile" href="#words" style="--c:var(--red)"><span class="big fun">字词练习</span><span>认拼音、找偏旁、选词填空，${S.reduce((n,s)=>n+s.words.length,0)} 个词、${S.reduce((n,s)=>n+s.zi.length,0)} 个生字<br><small>答对率：${pct(P.words)}（${P.words.t} 题）</small></span></a>
+    <a class="tile" href="#library" style="--c:var(--phy)"><span class="big fun">学习资料</span><span>方老师的 ${S.length} 节知识小课、生字表（拼音、偏旁、组词）</span></a>
+  </div>
+  <h2 class="h2">故事</h2>
+  <div class="filters">${subs.map(x=>`<button data-f="${x}" aria-pressed="${x===filter}">${x}</button>`).join('')}</div>
+  <div class="grid">${S.filter(s=>filter==='全部'||s.sub===filter).map(s=>{const n=starsOf(s);return `<a class="card" href="#${s.id}" style="--c:${COL[s.sub]}"><div class="pic">${PIC[s.id]}</div><div class="t"><span class="tag">${s.sub}</span><h3>${s.title}</h3><small>${s.lesson.t} · ${s.qs.length} 道题 <span class="got">${'★'.repeat(n)}${'☆'.repeat(s.qs.length-n)}</span></small></div></a>`}).join('')}</div>
+  <p class="note">难度大约是国内小学二三年级。点黄色的词可以听发音，拼音可以在顶上开关。</p></main>`;
+  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;home()});
+}
+
+/* ---------- 故事页 ---------- */
+function story(s){
+  const i=S.indexOf(s),L=s.lesson;
+  const lessonHtml=`<p class="lt">${L.t}</p><ol>${L.pts.map(p=>`<li>${p}</li>`).join('')}</ol><p class="try">试一试：${L.try}</p><button class="alt sm" id="sayL">听老师讲</button>`;
+  app.innerHTML=`<main class="wrap" style="--c:${COL[s.sub]}"><div class="story">
+  <section><div class="pane"><div class="pic">${PIC[s.id]}</div><span class="tag">${s.sub}</span><h2>${s.title}</h2>
+  <div class="row"><button class="go" id="read">读给我听</button><button class="alt" id="stop">停一停</button></div>
+  <div class="text">${s.text.map(t=>`<p>${para(t,s)}</p>`).join('')}</div></div>
+  <div class="pane" style="margin-top:18px"><h3 class="sec">方老师小课</h3>${teach(lessonHtml)}</div></section>
+  <aside><div class="pane"><h3 class="sec">生词卡</h3><div class="words">${s.words.map(w=>`<button class="word" data-say="${w[0]}"><span class="py">${w[1]}</span><span class="hz">${w[0]}</span><span class="en">${w[2]}</span></button>`).join('')}</div>
+  <h3 class="sec">会写的字</h3><div class="zis">${s.zi.map(zCard).join('')}</div>
+  <h3 class="sec">想一想</h3><div id="qs"></div></div></aside></div>
+  <div class="nav"><a href="#">← 回到目录</a>${S[i+1]?`<a href="#${S[i+1].id}">下一篇：${S[i+1].title} →</a>`:`<a href="#math">去做口算练习 →</a>`}</div></main>`;
+  $('read').onclick=()=>say(s.title+'。'+plain(s.text.join('')));
+  $('stop').onclick=hush;
+  $('sayL').onclick=()=>say(L.t+'。'+L.pts.join('')+'试一试：'+L.try);
+  bindSay(app);quiz(s);scrollTo(0,0);
+}
+const zCard=z=>`<button class="zi" data-say="${z[0]}"><span class="py">${z[1]}</span><span class="hz">${z[0]}</span><span class="info">偏旁：${z[2]}<br>${z[3]}</span></button>`;
+
+function quiz(s){
+  const a=P.st[s.id]||(P.st[s.id]={});
+  const box=$('qs');
+  box.innerHTML=s.qs.map((q,i)=>{const st=a[i];return `<div class="q"><p>${i+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>{let c='';if(st&&st.last===j)c=j===q[2]?'right':'wrong';if(st&&st.solved&&j===q[2])c='right';return `<button data-q="${i}" data-o="${j}" class="${c}">${'ABC'[j]}. ${o}</button>`}).join('')}</div>${st?(st.solved?`<div class="fb ok">答对了！${q[3]}</div>`:teach('再想一想，换一个试试。<br>提示：回到故事里找一找。')):''}</div>`}).join('')
+  +(s.qs.every((q,i)=>a[i]&&a[i].solved)?`<div class="done fun">这篇得到 ${starsOf(s)} / ${s.qs.length} 颗星<br><small style="font-size:15px">第一次就答对才得星。</small><br><button class="alt" id="redo" style="margin-top:8px">重新做</button></div>`:'');
+  box.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.o,q=s.qs[i];const st=a[i]||(a[i]={first:j});if(st.solved)return;st.last=j;if(j===q[2]){st.solved=true;say('答对了')}save();quiz(s)});
+  const r=$('redo');if(r)r.onclick=()=>{P.st[s.id]={};save();quiz(s)};
+}
+
+/* ---------- 数字工具 ---------- */
+const D='零一二三四五六七八九';
+function cn(n){if(n<10)return D[n];if(n<20)return '十'+(n%10?D[n%10]:'');return D[Math.floor(n/10)]+'十'+(n%10?D[n%10]:'')}
+function koujue(a,b){const s=Math.min(a,b),l=Math.max(a,b),p=a*b;return cn(s)+cn(l)+(p<10?'得':'')+(p===10?'一十':cn(p))}
+
+/* ---------- 口算出题 ---------- */
+const NAMES=['小明','小红','乐乐','妞妞','豆豆','小美'];
+const THINGS=[['苹果','个'],['铅笔','支'],['贴纸','张'],['饼干','块'],['气球','个'],['故事书','本']];
+const GEN={
+'20以内加减':()=>{if(Math.random()<.5){const a=rnd(2,9),b=rnd(2,9);return{q:`${a} + ${b} = ?`,ans:[a+b],how:a+b>10?`凑十法：把 ${b} 分成 ${10-a} 和 ${b-(10-a)}，${a} + ${10-a} = 10，再加 ${b-(10-a)}，等于 ${a+b}。`:`${a} 再数 ${b} 个，就是 ${a+b}。`}}const a=rnd(11,18),b=rnd(2,9);if(b>a%10)return{q:`${a} − ${b} = ?`,ans:[a-b],how:`破十法：${a} 是 10 和 ${a-10}。先用 10 − ${b} = ${10-b}，再加上 ${a-10}，等于 ${a-b}。`};return{q:`${a} − ${b} = ?`,ans:[a-b],how:`个位 ${a%10} − ${b} = ${a%10-b}，再加上十，等于 ${a-b}。`}},
+'100以内加减':()=>{if(Math.random()<.5){const a=rnd(12,68),b=rnd(11,99-a),o=a%10+b%10;return{q:`${a} + ${b} = ?`,ans:[a+b],how:`先算个位：${a%10} + ${b%10} = ${o}${o>=10?'，满十向十位进 1，个位写 '+(o-10):''}。再算十位：${Math.floor(a/10)} + ${Math.floor(b/10)}${o>=10?' + 1（进位）':''} = ${Math.floor(a/10)+Math.floor(b/10)+(o>=10?1:0)}。所以等于 ${a+b}。`}}const a=rnd(30,99),b=rnd(11,a-5),br=a%10<b%10;return{q:`${a} − ${b} = ?`,ans:[a-b],how:br?`个位 ${a%10} 不够减 ${b%10}，从十位借 1 当 10：${10+a%10} − ${b%10} = ${10+a%10-b%10}。十位借走 1 剩 ${Math.floor(a/10)-1}，${Math.floor(a/10)-1} − ${Math.floor(b/10)} = ${Math.floor(a/10)-1-Math.floor(b/10)}。所以等于 ${a-b}。`:`个位：${a%10} − ${b%10} = ${a%10-b%10}；十位：${Math.floor(a/10)} − ${Math.floor(b/10)} = ${Math.floor(a/10)-Math.floor(b/10)}。所以等于 ${a-b}。`}},
+'乘法口诀':()=>{const a=rnd(2,9),b=rnd(2,9);return{q:`${a} × ${b} = ?`,ans:[a*b],how:`背口诀：“${koujue(a,b)}”，所以 ${a} × ${b} = ${a*b}。`}},
+'除法':()=>{const b=rnd(2,9),c=rnd(2,9),a=b*c;return{q:`${a} ÷ ${b} = ?`,ans:[c],how:`想：几乘 ${b} 等于 ${a}？口诀“${koujue(b,c)}”，所以 ${a} ÷ ${b} = ${c}。`}},
+'有余数的除法':()=>{const b=rnd(3,9),c=rnd(2,9),r=rnd(1,b-1),a=b*c+r;return{q:`${a} ÷ ${b} = ? …… ?`,ans:[c,r],labels:['商','余数'],how:`想 ${b} 的口诀，找最接近 ${a} 又不超过 ${a} 的数：${b} × ${c} = ${b*c}。${a} − ${b*c} = ${r}，所以商是 ${c}，余数是 ${r}。记住：余数一定比除数 ${b} 小。`}},
+'认钟表':()=>{const h=rnd(1,12),m=pick([0,5,10,15,20,30,40,45,50]);const d=rnd(1,3);return{q:`现在是 ${h} 点${m?' '+m+' 分':'整'}，再过 ${d} 小时是几点？（只填几点）`,ans:[(h+d-1)%12+1],how:`分针不动，时针往后走 ${d} 大格：${h} + ${d} = ${h+d}${h+d>12?'，过了 12 点要减去 12，得 '+(h+d-12):''}。所以是 ${(h+d-1)%12+1} 点${m?' '+m+' 分':''}。`}},
+'应用题':()=>{const n=pick(NAMES),[t,u]=pick(THINGS);const k=rnd(0,6);
+  if(k===0){const a=rnd(12,45),b=rnd(8,30);return{q:`${n}有 ${a} ${u}${t}，妈妈又给了 ${b} ${u}，现在一共有多少${u}？`,ans:[a+b],how:`关键词“一共”：把两部分合起来，用加法。${a} + ${b} = ${a+b}（${u}）。`}}
+  if(k===1){const a=rnd(30,80),b=rnd(8,a-10);return{q:`树上有 ${a} 只小鸟，飞走了 ${b} 只，还剩多少只？`,ans:[a-b],how:`关键词“飞走”“还剩”：从总数里去掉一部分，用减法。${a} − ${b} = ${a-b}（只）。`}}
+  if(k===2){const a=rnd(3,9),b=rnd(2,9);return{q:`每盒有 ${a} ${u}${t}，${b} 盒一共有多少${u}？`,ans:[a*b],how:`“每盒 ${a} ${u}”，有 ${b} 盒，就是 ${b} 个 ${a} 相加，用乘法：${a} × ${b} = ${a*b}（${u}）。`}}
+  if(k===3){const b=rnd(2,9),c=rnd(2,9);return{q:`${b*c} ${u}${t}平均分给 ${b} 个小朋友，每人分几${u}？`,ans:[c],how:`关键词“平均分”：用除法。${b*c} ÷ ${b} = ${c}（${u}）。口诀“${koujue(b,c)}”。`}}
+  if(k===4){const a=rnd(10,40),b=rnd(3,20);return{q:`${n}有 ${a} 本书，哥哥比${n}多 ${b} 本，哥哥有多少本？`,ans:[a+b],how:`“比${n}多 ${b} 本”，哥哥的书 = ${n}的书 + 多的 ${b} 本：${a} + ${b} = ${a+b}（本）。`}}
+  if(k===5){const a=rnd(20,60),b=rnd(5,18);return{q:`一根绳子长 ${a} 米，剪去 ${b} 米，还剩多少米？`,ans:[a-b],how:`“剪去”“还剩”用减法：${a} − ${b} = ${a-b}（米）。`}}
+  const a=rnd(2,9);return{q:`一个正方形花坛，每条边长 ${a} 米，它的周长是多少米？`,ans:[a*4],how:`正方形有 4 条一样长的边，周长 = 边长 × 4：${a} × 4 = ${a*4}（米）。`}}
+};
+const LV=Object.keys(GEN);
+let M={lv:LV[0],cur:null,tries:0,streak:0};
+
+function math(){
+  app.innerHTML=`<main class="wrap"><h2 class="h2">口算练习</h2>
+  <div class="filters">${LV.map(l=>`<button data-l="${l}" aria-pressed="${l===M.lv}">${l}</button>`).join('')}</div>
+  <div class="practice"><div class="pane"><div id="mq"></div></div><div id="mt"></div></div>
+  <p class="note">一共做了 ${P.math.t} 题，答对 ${P.math.r} 题。题目每次都不一样，可以一直练。</p>
+  <div class="nav"><a href="#">← 回到目录</a><a href="#words">去字词练习 →</a></div></main>`;
+  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{M.lv=b.dataset.l;M.cur=null;math()});
+  if(!M.cur)newM();else drawM();
+}
+function newM(){M.cur=GEN[M.lv]();M.tries=0;drawM();$('mt').innerHTML=teach(M.streak>=3?`连对 ${M.streak} 题，真厉害！继续加油！`:'算好了把答案填进去，按“检查”。不会也没关系，答错了我来讲。')}
+function drawM(){
+  const c=M.cur,lab=c.labels||['答案'];
+  $('mq').innerHTML=`<p class="mq">${c.q}</p><form id="mf" class="mform">${lab.map((l,i)=>`<label>${l}<input id="ma${i}" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></label>`).join('')}<button class="go">检查</button><button type="button" class="alt" id="skip">换一题</button></form><div id="mr"></div>`;
+  $('ma0').focus({preventScroll:true});
+  $('skip').onclick=newM;
+  $('mf').onsubmit=e=>{e.preventDefault();
+    const v=c.ans.map((_,i)=>parseInt($('ma'+i).value,10));
+    if(v.some(isNaN))return;
+    const ok=v.every((x,i)=>x===c.ans[i]);
+    if(M.tries===0){P.math.t++;if(ok)P.math.r++;save()}
+    M.tries++;
+    if(ok){M.streak++;say('答对了');$('mr').innerHTML=`<div class="fb ok">答对了！</div><button class="go" id="nx">下一题</button>`;$('nx').onclick=newM;$('nx').focus();$('mt').innerHTML=teach(c.how)}
+    else{M.streak=0;$('mt').innerHTML=teach((M.tries>1?`正确答案是 ${c.labels?c.ans.join('，余数 '):c.ans[0]}。`:'不对哦，看看我怎么想的，再试一次：')+'<br>'+c.how);$('mr').innerHTML=`<div class="fb no">再试一次${M.tries>1?'，或者换一题':''}。</div>`}
+  };
+}
+
+/* ---------- 字词练习 ---------- */
+const ALLW=S.flatMap(s=>s.words.map(w=>({w,s})));
+const ALLZ=S.flatMap(s=>s.zi.map(z=>({z,s})));
+const BUSHOU=[...new Set(ALLZ.map(x=>x.z[2]))];
+function others(arr,good,key,n=2){const out=[];for(const x of shuffle(arr)){const k=key(x);if(k!==key(good)&&!out.some(o=>key(o)===k))out.push(x);if(out.length===n)break}return out}
+const WGEN=[
+()=>{const g=pick(ALLW),o=others(ALLW.filter(x=>x.w[0].length===g.w[0].length),g,x=>x.w[1]);const opts=shuffle([g,...o]);return{q:`“<b class="hz2">${g.w[0]}</b>” 怎么读？`,opts:opts.map(x=>x.w[1]),ans:opts.indexOf(g),how:`“${g.w[0]}”读 ${g.w[1]}，意思是 ${g.w[2]}。它出现在故事《${g.s.title}》里。`,sayw:g.w[0]}},
+()=>{const g=pick(ALLW),o=others(ALLW,g,x=>x.w[0]);const opts=shuffle([g,...o]);return{q:`哪个词读作 <b>${g.w[1]}</b>？<small>（${g.w[2]}）</small>`,opts:opts.map(x=>x.w[0]),ans:opts.indexOf(g),how:`${g.w[1]} 是“${g.w[0]}”。点一下生词卡可以听发音。`,sayw:g.w[0]}},
+()=>{const g=pick(ALLZ),o=shuffle(BUSHOU.filter(b=>b!==g.z[2])).slice(0,2);const opts=shuffle([g.z[2],...o]);return{q:`“<b class="hz2">${g.z[0]}</b>”（${g.z[1]}）是什么偏旁？`,opts,ans:opts.indexOf(g.z[2]),how:`“${g.z[0]}”的偏旁是“${g.z[2]}”。组词：${g.z[3]}。`,sayw:g.z[0]}},
+()=>{const g=pick(ALLZ),o=others(ALLZ,g,x=>x.z[0]);const opts=shuffle([g,...o]);return{q:`哪个字可以组成“${g.z[3].split(' · ')[0].replace(g.z[0],'___')}”？`,opts:opts.map(x=>x.z[0]),ans:opts.indexOf(g),how:`是“${g.z[0]}”（${g.z[1]}）。还可以组词：${g.z[3]}。`,sayw:g.z[0]}},
+()=>{const s=pick(S);const sens=(s.text.join('').match(/[^。！？]*[。！？]”?/g)||[]).filter(x=>/\[/.test(x));const sen=pick(sens);const ws=[...sen.matchAll(/\[([^\]]+)\]/g)].map(m=>m[1]);const w=pick(ws);const g=s.words.find(x=>x[0]===w)||[w,'',''];const pool=s.words.filter(x=>x[0]!==w&&!sen.includes(x[0]));const o=shuffle(pool).slice(0,2);const opts=shuffle([g,...o]);
+  return{q:`选词填空：${sen.replace('['+w+']','（　　）').replace(/[\[\]]/g,'')}`,opts:opts.map(x=>x[0]),ans:opts.indexOf(g),how:`填“${w}”。这句话来自《${s.title}》，可以回去读一读。`,sayw:w}}
+];
+let W={cur:null,tries:0,streak:0};
+function words(){
+  app.innerHTML=`<main class="wrap"><h2 class="h2">字词练习</h2>
+  <div class="practice"><div class="pane"><div id="wq"></div></div><div id="wt"></div></div>
+  <p class="note">一共做了 ${P.words.t} 题，答对 ${P.words.r} 题。题目从 ${S.length} 篇故事里随机出。</p>
+  <div class="nav"><a href="#">← 回到目录</a><a href="#library">看生字表 →</a></div></main>`;
+  if(!W.cur)newW();else drawW();
+}
+function newW(){let c;for(let k=0;k<5&&!(c&&c.ans>=0&&c.opts.length===3);k++)c=pick(WGEN)();W.cur=c;W.tries=0;drawW();$('wt').innerHTML=teach(W.streak>=3?`连对 ${W.streak} 题！你的字词越来越棒了！`:'选一个你觉得对的答案。答错了我会告诉你为什么。')}
+function drawW(){
+  const c=W.cur;
+  $('wq').innerHTML=`<p class="mq wq">${c.q}</p><div class="opts">${c.opts.map((o,j)=>`<button data-o="${j}">${'ABC'[j]}. ${o}</button>`).join('')}</div><div id="wr" class="row"><button class="alt" id="wskip">换一题</button></div>`;
+  $('wskip').onclick=newW;
+  $('wq').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+    const j=+b.dataset.o,ok=j===c.ans;
+    if(W.tries===0){P.words.t++;if(ok)P.words.r++;save()}
+    W.tries++;
+    b.classList.add(ok?'right':'wrong');
+    if(ok){W.streak++;say(c.sayw);$('wr').innerHTML=`<button class="go" id="wn">下一题</button>`;$('wn').onclick=newW;$('wn').focus();$('wt').innerHTML=teach('答对了！'+c.how)}
+    else{W.streak=0;$('wt').innerHTML=teach('不对哦。'+(W.tries>1?c.how:'再想一想，换一个试试。'))}
+  });
+}
+
+/* ---------- 学习资料 ---------- */
+function library(){
+  const subs=['数学','物理','化学'];
+  app.innerHTML=`<main class="wrap"><h2 class="h2">学习资料</h2>
+  <p>方老师把每个故事里的知识整理成了小课，还有全部生字的拼音、偏旁和组词。</p>
+  ${subs.map(sb=>`<h3 class="sec" style="color:${COL[sb]}">${sb}小课</h3><div class="lib">${S.filter(s=>s.sub===sb).map(s=>`<details class="pane" style="--c:${COL[sb]}"><summary><span class="tag">${sb}</span> ${s.lesson.t}</summary><ol>${s.lesson.pts.map(p=>`<li>${p}</li>`).join('')}</ol><p class="try">试一试：${s.lesson.try}</p><a href="#${s.id}">读故事《${s.title}》→</a></details>`).join('')}</div>`).join('')}
+  <h3 class="sec">生字表</h3><p class="note" style="margin-top:0">点一下可以听读音。</p>
+  <div class="zis all">${ALLZ.map(x=>zCard(x.z)).join('')}</div>
+  <h3 class="sec">词语表</h3>
+  <div class="scroll"><table class="wt"><thead><tr><th>词语</th><th>拼音</th><th>英文</th><th>故事</th></tr></thead><tbody>${ALLW.map(x=>`<tr><td><button class="lnk" data-say="${x.w[0]}">${x.w[0]}</button></td><td>${x.w[1]}</td><td>${x.w[2]}</td><td><a href="#${x.s.id}">${x.s.title}</a></td></tr>`).join('')}</tbody></table></div>
+  <div class="nav"><a href="#">← 回到目录</a></div></main>`;
+  bindSay(app);
+}
+
+/* ---------- 路由 ---------- */
+function route(){hush();const h=location.hash.slice(1);const s=S.find(x=>x.id===h);
+  if(s)story(s);else if(h==='math')math();else if(h==='words')words();else if(h==='library')library();else home();
+  if(!s)scrollTo(0,0)}
+let py=true;try{py=localStorage.getItem(KEY+'-py')!=='0'}catch(e){}
+const pb=$('pyBtn');
+function setPy(){document.body.classList.toggle('nopy',!py);pb.textContent='拼音：'+(py?'开':'关');pb.setAttribute('aria-pressed',py)}
+pb.onclick=()=>{py=!py;try{localStorage.setItem(KEY+'-py',py?'1':'0')}catch(e){}setPy()};
+setPy();addEventListener('hashchange',route);route();
+}

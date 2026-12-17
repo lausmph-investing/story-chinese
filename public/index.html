@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>故事里的语文课</title>
-<meta name="claude:search" content="给小学生用的中文阅读学习网站：通过数学、物理、化学小故事学习简体中文。每篇故事带拼音生词卡、朗读按钮和阅读理解小测验，答对得星星。界面色彩明亮，像儿童绘本。">
+<meta name="claude:search" content="给小学生用的中文学习网站：通过数学、物理、化学小故事学习简体中文。每篇故事带拼音生词卡、生字偏旁组词、方老师知识小课和阅读理解题；另有自动出题的口算练习和字词练习，答错时老师一步步讲解。界面明亮，像儿童绘本。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
 <style>
@@ -16,23 +16,30 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-x:clip}
 h1,h2,h3,.fun{font-family:"ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif;font-weight:400;line-height:1.1;margin:0}
+a{color:var(--blue)}
 button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 16px}
-button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .wrap{max-width:1100px;margin:0 auto;padding:0 18px}
 header.hero{background:var(--sun);color:#1b2240}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center;padding-block:28px 34px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:30px 36px}
 .hero h1{font-size:clamp(38px,7vw,60px)}
 .hero p{font-size:18px;max-width:30em;margin:14px 0 18px}
+.hero .bub{background:#fff;color:#1b2240}
+.hero .bub::before{border-right-color:#fff}
 .stars{display:inline-flex;align-items:center;gap:10px;background:#1b2240;color:#ffd23f;border-radius:999px;padding:8px 18px;font-size:18px}
-.hero svg{width:100%;height:auto;max-height:300px}
-.bar{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff}
-:root[data-theme=dark] .bar{color:#121a3a}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bar{color:#121a3a}}
-.bar .wrap{display:flex;gap:10px;align-items:center;justify-content:space-between;padding-block:8px;flex-wrap:wrap}
-.bar a{color:inherit;text-decoration:none;font-size:20px}
-.bar button{background:rgba(255,255,255,.18);color:inherit}
-.bar button[aria-pressed=true]{background:var(--sun);color:#1b2240}
+.bar{position:sticky;top:0;z-index:5;background:var(--blue);color:var(--bg)}
+.bar .wrap{display:flex;gap:10px;align-items:center;justify-content:space-between;padding-block:6px;flex-wrap:wrap}
+.bar nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.bar a{color:inherit;text-decoration:none;padding:6px 10px;border-radius:10px}
+.bar a.home{font-size:20px;padding-left:0}
+.bar button{background:rgba(255,255,255,.18);color:inherit;min-height:38px;padding:4px 12px}
 main{padding-block:28px 50px}
+.h2{font-size:clamp(30px,5vw,42px);margin:6px 0 16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:34px}
+.tile{display:flex;flex-direction:column;gap:6px;background:var(--c);color:#fff;text-decoration:none;border-radius:22px;padding:20px;transition:transform .15s}
+.tile:hover{transform:translateY(-3px)}
+.tile .big{font-size:30px}
+.tile small{opacity:.9}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 .filters button{background:var(--card);color:var(--ink);border:2px solid var(--line)}
 .filters button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
@@ -43,11 +50,10 @@ main{padding-block:28px 50px}
 .card .pic svg{width:100%;height:150px}
 .card .t{padding:14px 16px 16px}
 .card h3{font-size:24px;margin:6px 0}
-.tag{display:inline-block;font-size:14px;border-radius:999px;padding:2px 12px;background:var(--c);color:#fff}
+.tag{display:inline-block;font-size:14px;border-radius:999px;padding:2px 12px;background:var(--c);color:#fff;line-height:1.6}
 .card small{color:var(--soft);font-size:14px}
-.got{color:#e0a800;letter-spacing:2px}
-/* story view */
-.story{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+.got{color:#e0a800;letter-spacing:1px}
+.story{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
 .pane{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:22px}
 .story .pic{background:var(--c);border-radius:20px;padding:14px;margin-bottom:18px}
 .story .pic svg{width:100%;height:auto;max-height:260px;display:block}
@@ -60,180 +66,64 @@ mark{background:light-dark(#fff1a8,#4a4210);color:inherit;border-radius:6px;padd
 .row{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
 .go{background:var(--red);color:#fff}
 .alt{background:var(--line);color:var(--ink)}
-h3.sec{font-size:26px;margin:4px 0 12px}
+.sm{min-height:40px;padding:4px 14px;font-size:15px}
+h3.sec{font-size:26px;margin:6px 0 12px}
 .words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:24px}
-.word{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:10px 12px;text-align:center;color:var(--ink);display:block;width:100%}
-.word .py{display:block;color:var(--red);font-family:Arial,sans-serif;font-size:15px}
-.word .hz{display:block;font-size:28px;font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif;line-height:1.2}
+.word,.zi{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:10px 12px;text-align:center;color:var(--ink);display:block;width:100%}
+.py{display:block;color:var(--red);font-family:Arial,sans-serif;font-size:15px}
+.hz{display:block;font-size:28px;font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif;line-height:1.2}
 .word .en{display:block;font-size:13px;color:var(--soft)}
+.zis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.zis.all{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.zi .hz{font-size:40px;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat;border:2px solid var(--line);border-radius:8px;width:64px;height:64px;margin:4px auto;display:grid;place-items:center}
+.zi .info{display:block;font-size:13px;color:var(--soft);line-height:1.5}
+.teacher{display:flex;gap:12px;align-items:flex-start}
+.tav{width:64px;height:64px;flex:none}
+.bub{position:relative;background:light-dark(#fff8d6,#2a3466);border-radius:18px;padding:12px 16px;flex:1;font-size:16px}
+.bub::before{content:"";position:absolute;left:-14px;top:20px;border:8px solid transparent;border-right:8px solid light-dark(#fff8d6,#2a3466)}
+.bub b{display:block;color:var(--red);font-size:14px}
+.bub ol{margin:6px 0;padding-left:1.4em}
+.bub li{margin-bottom:4px}
+.lt{font-family:"ZCOOL KuaiLe",sans-serif;font-size:22px;margin:2px 0}
+.try{background:light-dark(#fff,#1c2650);border-radius:12px;padding:8px 12px;font-size:15px}
 .q{margin-bottom:18px}
-.q p{margin:0 0 8px;font-weight:700}
+.q>p{margin:0 0 8px;font-weight:700}
+.q .teacher{margin-top:8px}
 .opts{display:grid;gap:8px}
 .opts button{background:var(--bg);color:var(--ink);border:2px solid var(--line);text-align:left}
 .opts button.right{background:var(--ok);border-color:var(--ok);color:#fff}
 .opts button.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
-.fb{font-size:15px;margin-top:6px;color:var(--soft)}
+.fb{font-size:15px;margin-top:6px}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
 .done{background:var(--sun);color:#1b2240;border-radius:18px;padding:16px;text-align:center;font-size:20px}
+.practice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.mq{font-size:clamp(28px,5vw,40px);font-family:Arial,"PingFang SC",sans-serif;font-weight:700;margin:0 0 16px;line-height:1.4}
+.mq.wq{font-size:24px;font-family:inherit;font-weight:400}
+.hz2{font-size:40px;font-family:"ZCOOL KuaiLe",sans-serif;font-weight:400}
+.mform{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.mform label{display:flex;flex-direction:column;font-size:14px;color:var(--soft)}
+.mform input{font-size:28px;width:5em;padding:6px 10px;border:3px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:26px}
+.lib summary{cursor:pointer;font-size:19px;min-height:30px}
+.lib ol{padding-left:1.4em}
+table.wt{border-collapse:collapse;width:100%;font-size:16px}
+.wt th,.wt td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.lnk{background:none;color:var(--ink);padding:0;min-height:0;font-size:20px;font-family:"ZCOOL KuaiLe",sans-serif}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
 .nav a{background:var(--blue);color:var(--bg);text-decoration:none;border-radius:14px;padding:10px 18px}
-.note{color:var(--soft);font-size:14px;margin-top:30px}
-@media(max-width:760px){.hero .wrap,.story{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:200px}.text p{font-size:19px}}
+.note{color:var(--soft);font-size:14px;margin-top:24px}
+.scroll{overflow-x:auto}
+@media(max-width:760px){.hero .wrap,.story,.practice{grid-template-columns:minmax(0,1fr)}.text p{font-size:19px}.zis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="bar"><div class="wrap">
-  <a href="#" class="fun">故事里的语文课</a>
-  <div class="row" style="margin:0">
-    <button id="pyBtn" aria-pressed="true">拼音：开</button>
-  </div>
+  <a href="#" class="home fun">故事里的语文课</a>
+  <nav><a href="#math">口算</a><a href="#words">字词</a><a href="#library">资料</a><button id="pyBtn" aria-pressed="true">拼音：开</button></nav>
 </div></div>
-<div id="app"></div>
-<script>
-{
-const S=[
-{id:'s1',sub:'数学',c:'var(--math)',title:'小松鼠分松果',
-text:[
-'[秋天]到了，树叶变黄了。松鼠妈妈找到了十二个[松果]，高高兴兴地抱回了家。',
-'家里有三只小松鼠：哥哥、姐姐和弟弟。妈妈说：“你们要把松果[平均]分，每人一样多。”',
-'哥哥先拿了四个，姐姐也拿了四个。弟弟数一数，[剩下]的[正好]也是四个。',
-'弟弟说：“十二个松果分给三个人，每人四个！”妈妈笑着说：“对了，这就是[除法]：十二除以三等于四。”'],
-words:[['秋天','qiū tiān','autumn'],['松果','sōng guǒ','pine cone'],['平均','píng jūn','equally'],['剩下','shèng xià','left over'],['正好','zhèng hǎo','exactly'],['除法','chú fǎ','division']],
-qs:[
-['松鼠妈妈一共找到了几个松果？',['十个','十二个','十四个'],1,'故事第一段说“找到了十二个松果”。'],
-['妈妈让小松鼠们怎样分松果？',['哥哥多拿一些','每人一样多','弟弟多拿一些'],1,'“平均分”就是每人一样多。'],
-['如果有十五个松果，平均分给三只小松鼠，每只分几个？',['四个','五个','六个'],1,'15 ÷ 3 = 5，每只五个。'],
-['“剩下”是什么意思？',['还留着、没有被拿走的','刚刚买来的','掉在地上的'],0,'拿走一些以后，还留着的就叫“剩下”的。']]},
-{id:'s2',sub:'数学',c:'var(--math)',title:'蚂蚁排队搬新家',
-text:[
-'天上的[乌云]越来越多，快要下雨了。小蚂蚁们忙着[搬家]。',
-'[队长]说：“大家排好队！每行站五只。”蚂蚁们排了整整齐齐的四行。',
-'小蚂蚁想：我们[一共]有多少只呢？它一行一行地数：五、十、十五、二十。',
-'队长说：“你也可以用[乘法]：五乘四等于二十。”小蚂蚁说：“乘法真快呀！”',
-'雨点落下来的时候，二十只蚂蚁都[安全]地到了新家。'],
-words:[['乌云','wū yún','dark clouds'],['搬家','bān jiā','to move house'],['队长','duì zhǎng','team leader'],['一共','yí gòng','altogether'],['乘法','chéng fǎ','multiplication'],['安全','ān quán','safe']],
-qs:[
-['蚂蚁们为什么要搬家？',['天气太热了','快要下雨了','要去找吃的'],1,'第一段说“乌云越来越多，快要下雨了”。'],
-['每一行站几只蚂蚁？',['四只','五只','六只'],1,'队长说“每行站五只”。'],
-['如果每行五只，只排了三行，一共有几只？',['十五只','二十只','八只'],0,'5 × 3 = 15，也可以数：五、十、十五。'],
-['“整整齐齐”说明蚂蚁的队伍怎么样？',['很乱','排得很好、很整齐','走得很慢'],1,'“整整齐齐”就是排得很整齐。']]},
-{id:'s3',sub:'物理',c:'var(--phy)',title:'影子跟着我',
-text:[
-'早上，太阳从东边升起来了。小明在[操场]上跑步，发现地上有一个黑黑的[影子]，一直跟着他。',
-'小明问爸爸：“影子是从哪里来的？”',
-'爸爸说：“光是沿着[直线]走的。你的身体[挡住]了阳光，光过不去，地上就出现了影子。”',
-'到了中午，太阳在头顶上，影子变得很短。到了[傍晚]，太阳快下山了，影子又变得长长的。',
-'小明说：“原来影子也会变[魔术]！”'],
-words:[['影子','yǐng zi','shadow'],['操场','cāo chǎng','playground'],['直线','zhí xiàn','straight line'],['挡住','dǎng zhù','to block'],['傍晚','bàng wǎn','dusk'],['魔术','mó shù','magic trick']],
-qs:[
-['影子是怎样出现的？',['身体挡住了光','地上有黑色的水','衣服掉了颜色'],0,'光走直线，被身体挡住，后面就有影子。'],
-['中午的时候，影子是什么样的？',['很长','很短','看不见了'],1,'中午太阳在头顶上，影子很短。'],
-['太阳从哪边升起来？',['东边','西边','北边'],0,'太阳从东边升起，从西边落下。'],
-['“傍晚”是一天中的什么时候？',['太阳刚出来的时候','中午吃饭的时候','太阳快下山的时候'],2,'太阳快下山的时候叫傍晚。']]},
-{id:'s4',sub:'物理',c:'var(--phy)',title:'沉下去还是浮起来',
-text:[
-'小红在洗澡，她把几样东西放进水盆里做[实验]。',
-'[塑料]小鸭子[浮]在水面上，一颗铁钉子却[沉]到了水底。',
-'她又放进一块木头，木头也浮起来了。一块小石头放进去，“扑通”一声沉下去了。',
-'妈妈告诉她：“东西在水里，水会向上托着它，这个力叫[浮力]。轻的、中间空的东西容易浮起来，又小又重的东西容易沉下去。”',
-'小红想：大[轮船]是铁做的，为什么能浮在海上呢？妈妈说：“因为轮船中间是空的，就像一只大碗。”'],
-words:[['实验','shí yàn','experiment'],['塑料','sù liào','plastic'],['浮','fú','to float'],['沉','chén','to sink'],['浮力','fú lì','buoyancy'],['轮船','lún chuán','ship']],
-qs:[
-['下面哪样东西沉到了水底？',['塑料小鸭子','木头','铁钉子'],2,'铁钉子又小又重，沉下去了。'],
-['水向上托着东西的力叫什么？',['浮力','拉力','风力'],0,'水向上托的力叫浮力。'],
-['铁做的大轮船为什么能浮在海上？',['因为它是红色的','因为它中间是空的','因为海水很热'],1,'轮船中间是空的，像一只大碗。'],
-['“沉”的反义词是哪个字？',['重','落','浮'],2,'沉下去 ↔ 浮起来。']]},
-{id:'s5',sub:'化学',c:'var(--chem)',title:'水宝宝去旅行',
-text:[
-'水宝宝住在小[池塘]里。太阳公公出来了，天气越来越热，水宝宝变成了看不见的[水蒸气]，轻轻地飞上了天空。',
-'高高的天上很冷，水蒸气又变回了小水滴。许许多多小水滴[聚]在一起，就成了白白的云。',
-'云越来越重，小水滴就变成雨，落回地面。冬天到了，水宝宝冷得变成了硬硬的冰。',
-'原来，水有三种样子：[液体]的水、[气体]的水蒸气、[固体]的冰。'],
-words:[['池塘','chí táng','pond'],['水蒸气','shuǐ zhēng qì','water vapour'],['聚','jù','to gather'],['液体','yè tǐ','liquid'],['气体','qì tǐ','gas'],['固体','gù tǐ','solid']],
-qs:[
-['冰是水的哪一种样子？',['液体','气体','固体'],2,'硬硬的冰是固体。'],
-['水蒸气飞到冷冷的天上，变成了什么？',['小水滴','小石头','冰淇淋'],0,'遇冷后，水蒸气变回小水滴。'],
-['雨是从哪里来的？',['从树上掉下来的','云里的小水滴落下来的','从池塘里跳出来的'],1,'云越来越重，小水滴就变成雨落下来。'],
-['“聚在一起”是什么意思？',['分开','集合到一起','飞走'],1,'“聚”就是集合在一起。']]},
-{id:'s6',sub:'化学',c:'var(--chem)',title:'会冒泡的小火山',
-text:[
-'星期六，乐乐和妈妈在[厨房]里做一个小实验。',
-'妈妈拿来一个小瓶子，放进两勺[小苏打]，又加了一点红色的颜料。',
-'然后，她慢慢地倒进白[醋]。哇！瓶子里冒出了好多红色的[泡泡]，像火山喷发一样。',
-'乐乐问：“泡泡是从哪里来的？”',
-'妈妈说：“小苏打和白醋碰到一起，变成了新的东西，其中有一种气体叫[二氧化碳]。气体往上冲，就变成了泡泡。这种生成新东西的变化，叫[化学变化]。”',
-'乐乐说：“化学真好玩！”妈妈提醒他：“做实验一定要有大人在旁边哦。”'],
-words:[['厨房','chú fáng','kitchen'],['小苏打','xiǎo sū dá','baking soda'],['醋','cù','vinegar'],['泡泡','pào pao','bubbles'],['二氧化碳','èr yǎng huà tàn','carbon dioxide'],['化学变化','huà xué biàn huà','chemical change']],
-qs:[
-['泡泡里面主要是什么气体？',['氧气','二氧化碳','水蒸气'],1,'妈妈说生成了一种气体，叫二氧化碳。'],
-['生成了新东西的变化叫什么？',['化学变化','天气变化','魔术变化'],0,'生成新东西的变化叫化学变化。'],
-['小火山是用哪两样东西做的？',['小苏打和白醋','盐和糖','水和油'],0,'小苏打 + 白醋 = 冒泡泡。'],
-['做实验的时候要注意什么？',['一个人偷偷做','要有大人在旁边','越多越好'],1,'妈妈提醒：做实验一定要有大人在旁边。']]}
-];
-
-const PIC={
-s1:`<svg viewBox="0 0 300 160"><circle cx="40" cy="40" r="20" fill="#fff6" /><g fill="#7a4a1d">${[0,1,2].map(g=>[0,1,2,3].map(i=>`<ellipse cx="${55+g*95+(i%2)*22}" cy="${85+Math.floor(i/2)*30}" rx="10" ry="14"/>`).join('')).join('')}</g><g fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 5">${[0,1,2].map(g=>`<rect x="${36+g*95}" y="62" width="62" height="70" rx="14"/>`).join('')}</g><g font-size="16" fill="#fff" font-family="Arial">${['哥哥','姐姐','弟弟'].map((n,g)=>`<text x="${67+g*95}" y="152" text-anchor="middle">${n}</text>`).join('')}</g><text x="150" y="36" font-size="24" fill="#fff" text-anchor="middle" font-family="Arial" font-weight="bold">12 ÷ 3 = 4</text></svg>`,
-s2:`<svg viewBox="0 0 300 160"><ellipse cx="90" cy="26" rx="60" ry="16" fill="#1b2240" opacity=".45"/><ellipse cx="220" cy="22" rx="50" ry="14" fill="#1b2240" opacity=".45"/><g fill="#1b2240">${[0,1,2,3].map(r=>[0,1,2,3,4].map(c=>`<g transform="translate(${70+c*40} ${62+r*24})"><circle r="5"/><circle cx="8" r="4"/><circle cx="-8" r="6"/></g>`).join('')).join('')}</g><text x="20" y="110" font-size="18" fill="#fff" font-family="Arial" font-weight="bold">4行</text><text x="150" y="155" font-size="18" fill="#fff" text-anchor="middle" font-family="Arial" font-weight="bold">每行 5 只 · 5 × 4 = 20</text></svg>`,
-s3:`<svg viewBox="0 0 300 160"><circle cx="50" cy="40" r="22" fill="#ffd23f"/><g stroke="#ffd23f" stroke-width="3">${[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<line x1="${50+Math.cos(a)*28}" y1="${40+Math.sin(a)*28}" x2="${50+Math.cos(a)*36}" y2="${40+Math.sin(a)*36}"/>`}).join('')}</g><line x1="0" y1="130" x2="300" y2="130" stroke="#fff" stroke-width="3"/><g stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"><circle cx="140" cy="62" r="10" fill="#fff"/><line x1="140" y1="72" x2="140" y2="104"/><line x1="140" y1="104" x2="130" y2="130"/><line x1="140" y1="104" x2="150" y2="130"/><line x1="140" y1="82" x2="126" y2="96"/><line x1="140" y1="82" x2="154" y2="96"/></g><path d="M140 130 L270 138 L272 146 L140 134Z" fill="#1b2240" opacity=".6"/><line x1="58" y1="48" x2="135" y2="70" stroke="#ffd23f" stroke-dasharray="5 4" stroke-width="2"/><text x="230" y="125" font-size="16" fill="#fff" text-anchor="middle">影子</text></svg>`,
-s4:`<svg viewBox="0 0 300 160"><path d="M30 60 H270 L250 150 H50Z" fill="#bfe6ff"/><path d="M30 60 H270 L268 70 H32Z" fill="#8fd0ff"/><g transform="translate(100 52)"><ellipse rx="22" ry="12" fill="#ffd23f"/><circle cx="16" cy="-12" r="9" fill="#ffd23f"/><path d="M24 -12 l9 3 -9 3z" fill="#ff5a36"/></g><rect x="170" y="48" width="50" height="16" rx="4" fill="#b07a3d"/><g transform="translate(110 132) rotate(-12)"><rect width="34" height="5" fill="#666"/><rect x="-4" y="-3" width="6" height="11" fill="#666"/></g><ellipse cx="200" cy="138" rx="16" ry="10" fill="#888"/><text x="100" y="35" font-size="15" fill="#fff" text-anchor="middle">浮 ↑</text><text x="160" y="125" font-size="15" fill="#1b2240" text-anchor="middle">沉 ↓</text></svg>`,
-s5:`<svg viewBox="0 0 300 160"><circle cx="40" cy="36" r="20" fill="#ffd23f"/><g fill="#fff"><circle cx="200" cy="34" r="18"/><circle cx="225" cy="28" r="22"/><circle cx="250" cy="36" r="16"/><rect x="190" y="34" width="70" height="18" rx="9"/></g><g fill="#bfe6ff">${[0,1,2,3].map(i=>`<path d="M${205+i*15} ${66+(i%2)*12} q4 8 0 12 q-4 -4 0 -12z"/>`).join('')}</g><ellipse cx="110" cy="138" rx="80" ry="14" fill="#bfe6ff"/><g fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 5"><path d="M110 120 Q120 70 180 50"/><path d="M240 110 Q220 140 190 138"/></g><text x="125" y="78" font-size="14" fill="#fff">水蒸气↑</text><text x="110" y="143" font-size="14" fill="#1b2240" text-anchor="middle">池塘</text><text x="250" y="100" font-size="14" fill="#fff">雨↓</text></svg>`,
-s6:`<svg viewBox="0 0 300 160"><path d="M120 150 L130 80 H170 L180 150Z" fill="#fff" opacity=".9"/><rect x="132" y="66" width="36" height="16" rx="4" fill="#fff" opacity=".9"/><path d="M124 150 L130 112 H170 L176 150Z" fill="#ff5a36"/><g fill="#ff5a36" opacity=".9">${[[150,50,10],[136,34,7],[164,30,8],[150,16,6],[124,54,6],[178,52,7],[142,62,5],[160,60,6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g><text x="60" y="110" font-size="15" fill="#fff" text-anchor="middle">小苏打</text><text x="240" y="110" font-size="15" fill="#fff" text-anchor="middle">白醋</text><text x="150" y="8" font-size="1" fill="#fff">.</text></svg>`
-};
-
-const HERO=`<svg viewBox="0 0 360 260" aria-hidden="true"><path d="M30 70 Q105 50 180 76 Q255 50 330 70 V230 Q255 210 180 236 Q105 210 30 230Z" fill="#fff"/><path d="M180 76 V236" stroke="#1b2240" stroke-width="3"/><g font-family="ZCOOL KuaiLe,sans-serif" fill="#1b2240"><text x="105" y="125" font-size="44" text-anchor="middle">语文</text><text x="105" y="175" font-size="18" text-anchor="middle" fill="#ff5a36">yǔ wén</text></g><g font-family="Arial" font-weight="bold"><text x="215" y="125" font-size="30" fill="#2f7df6">3×4</text><circle cx="285" cy="112" r="20" fill="none" stroke="#7b4dff" stroke-width="4"/><circle cx="285" cy="112" r="5" fill="#7b4dff"/><ellipse cx="285" cy="112" rx="30" ry="10" fill="none" stroke="#7b4dff" stroke-width="2.5"/><path d="M220 150 h22 l12 40 h-46z" fill="#ff7a1a"/><rect x="224" y="140" width="14" height="12" fill="#ff7a1a"/><circle cx="234" cy="130" r="5" fill="#ff7a1a"/><circle cx="244" cy="120" r="4" fill="#ff7a1a"/></g><text x="290" y="190" font-size="18" fill="#1b2240" font-family="ZCOOL KuaiLe,sans-serif" text-anchor="middle">数理化</text><g fill="#ff5a36"><path d="M70 30 l6 12 13 2 -9 9 2 13 -12 -6 -12 6 2 -13 -9 -9 13 -2z"/><path d="M300 20 l4 8 9 1 -6 6 1 9 -8 -4 -8 4 1 -9 -6 -6 9 -1z"/></g></svg>`;
-
-const KEY='ywkx-v1';
-let P={};try{P=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
-let py=true;try{py=localStorage.getItem(KEY+'-py')!=='0'}catch(e){}
-let filter='全部';
-const app=document.getElementById('app');
-const total=()=>S.reduce((n,s)=>n+starsOf(s),0);
-function starsOf(s){const a=P[s.id]||{};return s.qs.filter((q,i)=>a[i]&&a[i].first===q[2]).length}
-
-function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-
-function para(t,s){return t.replace(/\[([^\]]+)\]/g,(m,w)=>{const x=s.words.find(v=>v[0]===w);return `<mark data-say="${w}"><ruby>${w}<rt>${x?x[1]:''}</rt></ruby></mark>`})}
-
-function home(){
-  const subs=['全部','数学','物理','化学'];
-  app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>故事里的语文课</h1><p>读一读数学、物理、化学的小故事，认识新字词，再做几道小题。答对一题，得一颗星！</p><span class="stars">⭐ 我的星星：${total()} / ${S.length*4}</span></div>${HERO}</div></header>
-  <main class="wrap"><div class="filters">${subs.map(x=>`<button data-f="${x}" aria-pressed="${x===filter}">${x}</button>`).join('')}</div>
-  <div class="grid">${S.filter(s=>filter==='全部'||s.sub===filter).map(s=>{const n=starsOf(s);return `<a class="card" href="#${s.id}" style="--c:${s.c}"><div class="pic">${PIC[s.id]}</div><div class="t"><span class="tag">${s.sub}</span><h3>${s.title}</h3><small>${s.words.length} 个生词 · ${s.qs.length} 道题 <span class="got">${'★'.repeat(n)}${'☆'.repeat(s.qs.length-n)}</span></small></div></a>`}).join('')}</div>
-  <p class="note">难度大约是国内小学二三年级。每篇故事都可以点“读给我听”，也可以点黄色的词听发音。</p></main>`;
-  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;home()});
-}
-
-function story(s){
-  const i=S.indexOf(s),a=P[s.id]||{};
-  app.innerHTML=`<main class="wrap" style="--c:${s.c}"><div class="story">
-  <section class="pane"><div class="pic">${PIC[s.id]}</div><span class="tag">${s.sub}</span><h2>${s.title}</h2>
-  <div class="row"><button class="go" id="read">🔊 读给我听</button><button class="alt" id="stop">停一停</button></div>
-  <div class="text">${s.text.map(t=>`<p>${para(t,s)}</p>`).join('')}</div></section>
-  <aside><div class="pane"><h3 class="sec">生词卡</h3><div class="words">${s.words.map(w=>`<button class="word" data-say="${w[0]}"><span class="py">${w[1]}</span><span class="hz">${w[0]}</span><span class="en">${w[2]}</span></button>`).join('')}</div>
-  <h3 class="sec">想一想</h3><div id="qs"></div></div></aside></div>
-  <div class="nav"><a href="#">← 回到目录</a>${S[i+1]?`<a href="#${S[i+1].id}">下一篇：${S[i+1].title} →</a>`:''}</div></main>`;
-  document.getElementById('read').onclick=()=>say(s.title+'。'+s.text.join('').replace(/[\[\]]/g,''));
-  document.getElementById('stop').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}};
-  app.querySelectorAll('[data-say]').forEach(e=>e.onclick=()=>say(e.dataset.say));
-  quiz(s);scrollTo(0,0);
-}
-
-function quiz(s){
-  const a=P[s.id]||(P[s.id]={});
-  const box=document.getElementById('qs');
-  box.innerHTML=s.qs.map((q,i)=>{const st=a[i];return `<div class="q"><p>${i+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>{let c='';if(st&&st.last===j)c=j===q[2]?'right':'wrong';if(st&&st.solved&&j===q[2])c='right';return `<button data-q="${i}" data-o="${j}" class="${c}">${'ABC'[j]}. ${o}</button>`}).join('')}</div>${st?`<div class="fb">${st.solved?'✅ 答对了！':'再想一想，换一个试试。'} ${st.solved?q[3]:''}</div>`:''}</div>`}).join('')
-  +(s.qs.every((q,i)=>a[i]&&a[i].solved)?`<div class="done fun">太棒了！这篇得到 ${'⭐'.repeat(starsOf(s))||'0 颗星'}<br><small style="font-size:15px">第一次就答对才得星，可以点“重新做”再试。</small><br><button class="alt" id="redo" style="margin-top:8px">重新做</button></div>`:'');
-  box.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.o,q=s.qs[i];const st=a[i]||(a[i]={first:j});if(st.solved)return;st.last=j;if(j===q[2]){st.solved=true;say('答对了')}save();quiz(s)});
-  const r=document.getElementById('redo');if(r)r.onclick=()=>{P[s.id]={};save();quiz(s)};
-}
-
-function route(){try{speechSynthesis.cancel()}catch(e){}const s=S.find(x=>'#'+x.id===location.hash);s?story(s):home()}
-const pb=document.getElementById('pyBtn');
-function setPy(){document.body.classList.toggle('nopy',!py);pb.textContent='拼音：'+(py?'开':'关');pb.setAttribute('aria-pressed',py)}
-pb.onclick=()=>{py=!py;try{localStorage.setItem(KEY+'-py',py?'1':'0')}catch(e){}setPy()};
-setPy();addEventListener('hashchange',route);route();
-}
-</script>
+<div id="app"><p class="wrap" style="padding:40px 18px">正在打开……</p></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
