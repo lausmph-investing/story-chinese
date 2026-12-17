@@ -129,6 +129,21 @@ table.wt{border-collapse:collapse;width:100%;font-size:16px}
 .askf{display:flex;gap:8px;padding:10px;border-top:2px solid var(--line)}
 .askf textarea{flex:1;font:16px/1.4 inherit;padding:8px 10px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);resize:none}
 main{padding-bottom:110px}
+.lvtabs button small{opacity:.75;font-size:13px}
+.filters button:disabled{opacity:.45;cursor:default}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.lcard{display:block;background:var(--card);border:2px solid var(--line);border-top:8px solid var(--c);border-radius:20px;padding:16px;text-decoration:none;color:inherit;transition:transform .15s}
+.lcard:hover{transform:translateY(-3px)}
+.lcard h3{font-size:23px;margin:8px 0 6px}
+.lcard p{margin:0;font-size:15px;color:var(--soft)}
+.donetag{float:right;font-size:13px;color:var(--ok);font-weight:700}
+.crumb{font-size:14px;color:var(--soft);margin:0 0 12px}
+.pts{padding-left:1.4em;font-size:18px}
+.pts li{margin-bottom:8px}
+.exs{display:grid;gap:10px;margin-bottom:12px}
+.ex{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:12px;align-items:center;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.ex b{font-size:20px;font-family:Arial,"PingFang SC",sans-serif}
+@media(max-width:600px){.ex{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.hero .wrap,.story,.practice{grid-template-columns:minmax(0,1fr)}.text p{font-size:19px}.zis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -136,10 +151,11 @@ main{padding-bottom:110px}
 <body>
 <div class="bar"><div class="wrap">
   <a href="#" class="home fun">故事里的语文课</a>
-  <nav><a href="#math">口算</a><a href="#words">字词</a><a href="#library">资料</a><button id="pyBtn" aria-pressed="true">拼音：开</button></nav>
+  <nav><a href="#learn">学习</a><a href="#math">口算</a><a href="#words">字词</a><a href="#library">字词表</a><button id="pyBtn" aria-pressed="true">拼音：开</button></nav>
 </div></div>
 <div id="app"><p class="wrap" style="padding:40px 18px">正在打开……</p></div>
 <script src="data.js"></script>
+<script src="lessons1.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
