@@ -60,7 +60,7 @@ function home(){
   <h2 class="h2">故事</h2>
   <div class="filters">${subs.map(x=>`<button data-f="${x}" aria-pressed="${x===filter}">${x}</button>`).join('')}</div>
   <div class="grid">${S.filter(s=>filter==='全部'||s.sub===filter).map(s=>{const n=starsOf(s);return `<a class="card" href="#${s.id}" style="--c:${COL[s.sub]}"><div class="pic">${PIC[s.id]}</div><div class="t"><span class="tag">${s.sub}</span><h3>${s.title}</h3><small>${s.lesson.t} · ${s.qs.length} 道题 <span class="got">${'★'.repeat(n)}${'☆'.repeat(s.qs.length-n)}</span></small></div></a>`}).join('')}</div>
-  <p class="note">难度大约是国内小学二三年级。点黄色的词可以听发音，拼音可以在顶上开关。</p></main>`;
+  <p class="note">点黄色的词可以听发音，拼音可以在顶上开关。</p></main>`;
   app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;home()});
 }
 
