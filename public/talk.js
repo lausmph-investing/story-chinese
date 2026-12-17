@@ -1,0 +1,1 @@
+window.TALK=window.TALK||{};

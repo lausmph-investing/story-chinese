@@ -47,23 +47,23 @@ const para=(t,s)=>t.replace(/\[([^\]]+)\]/g,(m,w)=>{const x=s.words.find(v=>v[0]
 const bindSay=root=>root.querySelectorAll('[data-say]').forEach(e=>e.onclick=()=>say(e.dataset.say));
 
 /* ---------- 首页 ---------- */
+function order(lv){const L=LS.filter(l=>l.lv===lv);const by=k=>L.filter(l=>l.sub===k);const y=by('语文'),m=by('数学'),k=by('科学'),out=[];for(let i=0;i<Math.max(y.length,m.length,k.length);i++){if(y[i])out.push(y[i]);if(m[i])out.push(m[i]);if(k[i])out.push(k[i])}return out}
+function path(){return [1,2,3,4,5,6].flatMap(order)}
 function home(){
-  const subs=['全部','数学','物理','化学'];
-  const pct=o=>o.t?Math.round(o.r/o.t*100)+'%':'还没做';
-  CTX='首页：她正在选故事或练习。';
-  app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>故事里的语文课</h1><p>读数学、物理、化学的小故事，听方老师讲知识，认生字、做练习。答对一题，得一颗星！</p><span class="stars">我的星星：${total()} / ${totalQ}</span></div>${teach('你好！我是方老师。先挑一个故事读一读，读完我给你讲里面的知识。也可以去“口算练习”和“字词练习”，题目做不完哦！')}</div></header>
-  <main class="wrap">
-  <div class="tiles">
-    <a class="tile" href="#math" style="--c:var(--math)"><span class="big fun">口算练习</span><span>加减乘除、钟表、应用题，题目自动出，做不完<br><small>答对率：${pct(P.math)}（${P.math.t} 题）</small></span></a>
-    <a class="tile" href="#words" style="--c:var(--red)"><span class="big fun">字词练习</span><span>认拼音、找偏旁、选词填空，${S.reduce((n,s)=>n+s.words.length,0)} 个词、${S.reduce((n,s)=>n+s.zi.length,0)} 个生字<br><small>答对率：${pct(P.words)}（${P.words.t} 题）</small></span></a>
-    <a class="tile" href="#exam" style="--c:#1f9d55"><span class="big fun">考试卷</span><span>每级都有语文、数学、科学卷，交卷马上打分，错题有讲解，还能打印</span></a>
-    <a class="tile" href="#learn" style="--c:var(--phy)"><span class="big fun">学习资料</span><span>方老师讲课：语文、数学、科学，从第1级到第${Math.max(...LS.map(l=>l.lv))}级，${LS.length} 节课<br><small>已学会 ${LS.filter(l=>P.done[l.id]).length} 节</small></span></a>
-  </div>
-  <h2 class="h2">故事</h2>
-  <div class="filters">${subs.map(x=>`<button data-f="${x}" aria-pressed="${x===filter}">${x}</button>`).join('')}</div>
-  <div class="grid">${S.filter(s=>filter==='全部'||s.sub===filter).map(s=>{const n=starsOf(s);return `<a class="card" href="#${s.id}" style="--c:${COL[s.sub]}"><div class="pic">${PIC[s.id]}</div><div class="t"><span class="tag">${s.sub}</span><h3>${s.title}</h3><small>${s.lesson.t} · ${s.qs.length} 道题 <span class="got">${'★'.repeat(n)}${'☆'.repeat(s.qs.length-n)}</span></small></div></a>`}).join('')}</div>
+  CTX='目录页：她正在选择要学的课。';
+  const all=path(),nx=all.find(l=>!P.done[l.id]);
+  app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>故事里的语文课</h1><p>跟着方老师，从第1级开始，一课一课往下学。每一级学完，先练一练，再考一考。故事是送给你的课外书，想读就读。</p><span class="stars">已学会 ${all.filter(l=>P.done[l.id]).length} / ${all.length} 课</span>${nx?`<p style="margin:16px 0 0"><a class="cont" href="#l-${nx.id}">继续学习：第${nx.lv}级 · ${nx.t} →</a></p>`:''}</div>${teach('你好！我是方老师。从上往下，一课一课学就好。哪里不懂，就点右下角的“问方老师”，可以打字，也可以按麦克风说话。')}</div></header>
+  <main class="wrap">${[1,2,3,4,5,6].map(lv=>{const L=order(lv),d=L.filter(l=>P.done[l.id]).length,st=S.filter(x=>x.lv===lv);let n=0;
+    return `<section class="lvsec" id="lv-${lv}"><h2 class="h2">第${lv}级 · ${LVN[lv]} <small>${d}/${L.length}</small></h2>
+    <ol class="path">${L.map(l=>`<li class="${P.done[l.id]?'ok':''}${nx===l?' now':''}"><a href="#l-${l.id}" style="--c:${SUBC[l.sub]}"><span class="num">${++n}</span><span class="tag">${l.sub}</span><span class="pt">${l.t}</span><span class="st">${P.done[l.id]?'学会了 ✓':nx===l?'下一课':''}</span></a></li>`).join('')}
+    <li class="sep">练一练</li>
+    <li><a href="#math-${lv}" style="--c:var(--math)"><span class="num">${++n}</span><span class="tag">练习</span><span class="pt">口算练习：${EXG[lv].join('、')}</span></a></li>
+    <li><a href="#words-${lv}" style="--c:var(--red)"><span class="num">${++n}</span><span class="tag">练习</span><span class="pt">字词练习：拼音、偏旁、组词、选词填空</span></a></li>
+    <li class="sep">考一考</li>
+    ${EXS.map((sb,k)=>{const b=P.ex[lv+sb];return `<li><a href="#exam-${lv}-${k}" style="--c:#1f9d55"><span class="num">${++n}</span><span class="tag">考试</span><span class="pt">第${lv}级${sb}卷</span><span class="st">${b!=null?'最好 '+b+' 分':''}</span></a></li>`}).join('')}
+    ${st.length?`<li class="sep">选读故事</li>${st.map(x=>`<li class="opt"><a href="#${x.id}" style="--c:${COL[x.sub]}"><span class="num">读</span><span class="tag">${x.sub}</span><span class="pt">${x.title}</span><span class="st got">${'★'.repeat(starsOf(x))}</span></a></li>`).join('')}`:''}
+    </ol></section>`}).join('')}
   <p class="note">点黄色的词可以听发音，拼音可以在顶上开关。</p></main>`;
-  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;home()});
 }
 
 /* ---------- 故事页 ---------- */
@@ -79,7 +79,7 @@ function story(s){
   <aside><div class="pane"><h3 class="sec">生词卡</h3><div class="words">${s.words.map(w=>`<button class="word" data-say="${w[0]}"><span class="py">${w[1]}</span><span class="hz">${w[0]}</span><span class="en">${w[2]}</span></button>`).join('')}</div>
   <h3 class="sec">会写的字</h3><div class="zis">${s.zi.map(zCard).join('')}</div>
   <h3 class="sec">想一想</h3><div id="qs"></div></div></aside></div>
-  <div class="nav"><a href="#">← 回到目录</a>${S[i+1]?`<a href="#${S[i+1].id}">下一篇：${S[i+1].title} →</a>`:`<a href="#math">去做口算练习 →</a>`}</div></main>`;
+  <div class="nav"><a href="#lv-${s.lv}">← 回到目录</a></div></main>`;
   $('read').onclick=()=>say(s.title+'。'+plain(s.text.join('')));
   $('stop').onclick=hush;
   $('sayL').onclick=()=>say(L.t+'。'+L.pts.join('')+'试一试：'+L.try);
@@ -131,15 +131,16 @@ Object.assign(GEN,{
 '圆的面积':()=>{const r=rnd(1,10);return{q:`半径 ${r} 米的圆，面积是多少平方米？（π 取 3.14）`,ans:[r1(3.14*r*r)],how:`S = πr² = 3.14 × ${r} × ${r} = ${r1(3.14*r*r)}（平方米）。`}}
 });
 const LV=Object.keys(GEN);
-let M={lv:LV[0],cur:null,tries:0,streak:0};
+let M={lv:LV[0],cur:null,tries:0,streak:0,L:1};
 
-function math(){
-  app.innerHTML=`<main class="wrap"><h2 class="h2">口算练习</h2>
-  <div class="filters">${LV.map(l=>`<button data-l="${l}" aria-pressed="${l===M.lv}">${l}</button>`).join('')}</div>
+function math(lv){
+  if(lv!==M.L){M.L=lv;M.lv=EXG[lv][0];M.cur=null}
+  app.innerHTML=`<main class="wrap"><p class="crumb"><a href="#lv-${lv}">目录</a> › 第${lv}级</p><h2 class="h2">第${lv}级 · 口算练习</h2>
+  <div class="filters">${EXG[lv].map(l=>`<button data-l="${l}" aria-pressed="${l===M.lv}">${l}</button>`).join('')}</div>
   <div class="practice"><div class="pane"><div id="mq"></div></div><div id="mt"></div></div>
   <p class="note">一共做了 ${P.math.t} 题，答对 ${P.math.r} 题。题目每次都不一样，可以一直练。</p>
-  <div class="nav"><a href="#">← 回到目录</a><a href="#words">去字词练习 →</a></div></main>`;
-  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{M.lv=b.dataset.l;M.cur=null;math()});
+  <div class="nav"><a href="#lv-${lv}">← 回到目录</a><a href="#words-${lv}">下一项：字词练习 →</a></div></main>`;
+  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{M.lv=b.dataset.l;M.cur=null;math(lv)});
   if(!M.cur)newM();else drawM();
 }
 function newM(){M.cur=GEN[M.lv]();M.tries=0;drawM();$('mt').innerHTML=teach(M.streak>=3?`连对 ${M.streak} 题，真厉害！继续加油！`:'算好了把答案填进去，按“检查”。不会也没关系，答错了我来讲。')}
@@ -174,11 +175,11 @@ const WGEN=[
   return{q:`选词填空：${sen.replace('['+w+']','（　　）').replace(/[\[\]]/g,'')}`,opts:opts.map(x=>x[0]),ans:opts.indexOf(g),how:`填“${w}”。这句话来自《${s.title}》，可以回去读一读。`,sayw:w}}
 ];
 let W={cur:null,tries:0,streak:0};
-function words(){
-  app.innerHTML=`<main class="wrap"><h2 class="h2">字词练习</h2>
+function words(lv){
+  app.innerHTML=`<main class="wrap"><p class="crumb"><a href="#lv-${lv}">目录</a> › 第${lv}级</p><h2 class="h2">第${lv}级 · 字词练习</h2>
   <div class="practice"><div class="pane"><div id="wq"></div></div><div id="wt"></div></div>
   <p class="note">一共做了 ${P.words.t} 题，答对 ${P.words.r} 题。题目从 ${S.length} 篇故事里随机出。</p>
-  <div class="nav"><a href="#">← 回到目录</a><a href="#library">看生字词表 →</a></div></main>`;
+  <div class="nav"><a href="#lv-${lv}">← 回到目录</a><a href="#exam-${lv}-0">下一项：考一考 →</a></div></main>`;
   if(!W.cur)newW();else drawW();
 }
 function newW(){let c;for(let k=0;k<5&&!(c&&c.ans>=0&&c.opts.length===3);k++)c=pick(WGEN)();W.cur=c;W.tries=0;drawW();$('wt').innerHTML=teach(W.streak>=3?`连对 ${W.streak} 题！你的字词越来越棒了！`:'选一个你觉得对的答案。答错了我会告诉你为什么。')}
@@ -198,54 +199,37 @@ function drawW(){
 }
 
 /* ---------- 学习资料 ---------- */
-function library(){
-  CTX='学习资料页：知识小课、生字表、词语表。';
-  const subs=['数学','物理','化学'];
-  app.innerHTML=`<main class="wrap"><h2 class="h2">故事知识和生字词表</h2>
-  <p>每个故事里的知识小课，还有全部生字的拼音、偏旁和组词。想学更多，去 <a href="#learn">学习资料</a>。</p>
-  ${subs.map(sb=>`<h3 class="sec" style="color:${COL[sb]}">${sb}小课</h3><div class="lib">${S.filter(s=>s.sub===sb).map(s=>`<details class="pane" style="--c:${COL[sb]}"><summary><span class="tag">${sb}</span> ${s.lesson.t}</summary><ol>${s.lesson.pts.map(p=>`<li>${p}</li>`).join('')}</ol><p class="try">试一试：${s.lesson.try}</p><a href="#${s.id}">读故事《${s.title}》→</a></details>`).join('')}</div>`).join('')}
-  <h3 class="sec">生字表</h3><p class="note" style="margin-top:0">点一下可以听读音。</p>
-  <div class="zis all">${ALLZ.map(x=>zCard(x.z)).join('')}</div>
-  <h3 class="sec">词语表</h3>
-  <div class="scroll"><table class="wt"><thead><tr><th>词语</th><th>拼音</th><th>英文</th><th>故事</th></tr></thead><tbody>${ALLW.map(x=>`<tr><td><button class="lnk" data-say="${x.w[0]}">${x.w[0]}</button></td><td>${x.w[1]}</td><td>${x.w[2]}</td><td><a href="#${x.s.id}">${x.s.title}</a></td></tr>`).join('')}</tbody></table></div>
-  <div class="nav"><a href="#">← 回到目录</a></div></main>`;
-  bindSay(app);
-}
 
 /* ---------- 学习资料（分级课程） ---------- */
 const LS=window.LESSONS||[];
 const LVN=['','小种子','小嫩芽','小树苗','小树','大树','森林'];
 const SUBC={'语文':'var(--red)','数学':'var(--math)','科学':'var(--chem)'};
-let LLV=1,LSUB='全部';
-function learn(){
-  CTX='学习资料目录页。';
-  const lvs=[1,2,3,4,5,6];
-  const list=LS.filter(l=>l.lv===LLV&&(LSUB==='全部'||l.sub===LSUB));
-  app.innerHTML=`<main class="wrap"><h2 class="h2">学习资料</h2>
-  <p>跟着方老师一课一课学。每课先听讲解、看例子，再做小检查。全部答对，这一课就“学会了”。</p>
-  <div class="filters lvtabs">${lvs.map(n=>{const has=LS.some(l=>l.lv===n);const d=LS.filter(l=>l.lv===n&&P.done[l.id]).length,t=LS.filter(l=>l.lv===n).length;return `<button data-lv="${n}" aria-pressed="${n===LLV}" ${has?'':'disabled'}>第${n}级 · ${LVN[n]}${has?`<small> ${d}/${t}</small>`:'<small> 准备中</small>'}</button>`}).join('')}</div>
-  <div class="filters">${['全部','语文','数学','科学'].map(x=>`<button data-ls="${x}" aria-pressed="${x===LSUB}">${x}</button>`).join('')}</div>
-  <div class="lgrid">${list.map(l=>`<a class="lcard" href="#l-${l.id}" style="--c:${SUBC[l.sub]}"><span class="tag">${l.sub}</span>${P.done[l.id]?'<span class="donetag">学会了 ✓</span>':''}<h3>${l.t}</h3><p>${l.intro}</p></a>`).join('')}</div>
-  <div class="nav"><a href="#">← 回到目录</a><a href="#library">故事知识和生字词表 →</a></div></main>`;
-  app.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{LLV=+b.dataset.lv;learn()});
-  app.querySelectorAll('[data-ls]').forEach(b=>b.onclick=()=>{LSUB=b.dataset.ls;learn()});
-}
+
 function lesson(l){
-  LLV=l.lv;
-  const same=LS.filter(x=>x.lv===l.lv),k=same.indexOf(l),nx=same[k+1]||LS[LS.indexOf(l)+1];
-  CTX=`学习资料第${l.lv}级 ${l.sub}课「${l.t}」：${l.intro} 要点：${l.pts.join(' ')} 例子：${l.ex.map(e=>e[0]+'：'+e[1]).join('；')} 小检查：${l.qs.map((q,i)=>(i+1)+'. '+q[0]+' 选项：'+q[1].join('/')+'（答案：'+q[1][q[2]]+'，先引导别直接说）').join('；')}`;
-  app.innerHTML=`<main class="wrap" style="--c:${SUBC[l.sub]}"><p class="crumb"><a href="#learn">学习资料</a> › 第${l.lv}级 · ${LVN[l.lv]} › ${l.sub}</p>
-  <div class="story"><section><div class="pane"><span class="tag">${l.sub}</span><h2>${l.t}</h2>
-  ${teach(l.intro)}
-  <h3 class="sec" style="margin-top:18px">要点</h3><ol class="pts">${l.pts.map(p=>`<li>${p}</li>`).join('')}</ol>
-  <h3 class="sec">例子</h3><div class="exs">${l.ex.map(e=>`<div class="ex"><b>${e[0]}</b><span>${e[1]}</span></div>`).join('')}</div>
-  <div class="row"><button class="go" id="sayLs">听老师讲</button><button class="alt" id="stop">停一停</button></div></div></section>
-  <aside><div class="pane"><h3 class="sec">小检查</h3><div id="lq"></div></div>
-  ${teach('哪里不懂，就点右下角的“问方老师”，我来给你讲。')}</aside></div>
-  <div class="nav"><a href="#learn">← 回到第${l.lv}级</a>${nx?`<a href="#l-${nx.id}">下一课：${nx.t} →</a>`:''}</div></main>`;
-  $('sayLs').onclick=()=>say(l.t+'。'+l.intro+l.pts.join('')+'例子：'+l.ex.map(e=>e[0]+'，'+e[1]).join('。'));
-  $('stop').onclick=hush;
-  lquiz(l);scrollTo(0,0);
+  const all=path(),k=all.indexOf(l),nx=all[k+1],sameLv=nx&&nx.lv===l.lv;
+  const steps=(window.TALK&&TALK[l.id])||[l.intro,...l.pts];
+  CTX=`第${l.lv}级 ${l.sub}课「${l.t}」：${plain(steps.join(' '))} 例子：${l.ex.map(e=>e[0]+'：'+e[1]).join('；')} 小检查：${l.qs.map((q,i)=>(i+1)+'. '+q[0]+' 选项：'+q[1].join('/')+'（答案：'+q[1][q[2]]+'，先引导别直接说）').join('；')}`;
+  const seen=P.done[l.id]?steps.length:1;
+  app.innerHTML=`<main class="wrap" style="--c:${SUBC[l.sub]}"><p class="crumb"><a href="#lv-${l.lv}">目录</a> › 第${l.lv}级 · ${LVN[l.lv]} › 第 ${order(l.lv).indexOf(l)+1} 课</p>
+  <span class="tag">${l.sub}</span><h2 class="h2" style="margin-top:6px">${l.t}</h2>
+  <section class="pane talk"><h3 class="sec">方老师一步一步讲</h3><div id="steps"></div>
+  <div class="row" id="stepBtns"><button class="go" id="nextStep">我懂了，下一步 →</button><button class="alt" id="again">再听一遍</button><button class="alt" id="stop">停一停</button></div></section>
+  <div id="after" hidden><div class="story" style="margin-top:20px"><section><div class="pane"><h3 class="sec">记一记：要点</h3><ol class="pts">${l.pts.map(p=>`<li>${p}</li>`).join('')}</ol>
+  <h3 class="sec">看例子</h3><div class="exs">${l.ex.map(e=>`<div class="ex"><b>${e[0]}</b><span>${e[1]}</span></div>`).join('')}</div></div></section>
+  <aside><div class="pane"><h3 class="sec">小检查</h3><div id="lq"></div></div></aside></div></div>
+  <div class="nav"><a href="#lv-${l.lv}">← 回到目录</a>${nx?(sameLv?`<a href="#l-${nx.id}">下一课：${nx.t} →</a>`:`<a href="#math-${l.lv}">下一项：第${l.lv}级口算练习 →</a>`):''}</div></main>`;
+  let cur=seen;
+  const draw=()=>{
+    $('steps').innerHTML=steps.slice(0,cur).map((t,i)=>`<div class="step${i===cur-1?' cur':''}">${teach(`<span class="stepn">第 ${i+1} 步 / 共 ${steps.length} 步</span>${t}`)}</div>`).join('');
+    const end=cur>=steps.length;
+    $('nextStep').textContent=end?'讲完了，去做小检查 ↓':'我懂了，下一步 →';
+    $('after').hidden=!end;
+    const last=$('steps').lastElementChild;if(last&&cur>1)last.scrollIntoView({block:'nearest',behavior:'smooth'});
+  };
+  const speak=()=>say(plain(steps[cur-1]));
+  $('nextStep').onclick=()=>{if(cur<steps.length){cur++;draw();speak()}else{$('after').scrollIntoView({behavior:'smooth'})}};
+  $('again').onclick=speak;$('stop').onclick=hush;
+  draw();lquiz(l);scrollTo(0,0);
 }
 function lquiz(l){
   const a=P.ls[l.id]||(P.ls[l.id]={});
@@ -263,13 +247,6 @@ const EXG={1:['20以内加减'],2:['100以内加减','乘法口诀'],3:['除法'
 const EXS=['语文','数学','科学'];
 P.ex=P.ex||{};
 let E=null;
-function examList(){
-  CTX='考试卷目录页。';
-  app.innerHTML=`<main class="wrap"><h2 class="h2">考试卷</h2>
-  <p>每一级都有语文、数学、科学三张卷子。每次打开都是新的一套题，交卷后马上打分，方老师会讲错题。</p>
-  <div class="exgrid">${[1,2,3,4,5,6].map(lv=>`<div class="pane exlv"><h3 class="fun">第${lv}级 · ${LVN[lv]}</h3>${EXS.map(sb=>{const b=P.ex[lv+sb];return `<a class="exbtn" href="#exam-${lv}-${EXS.indexOf(sb)}" style="--c:${SUBC[sb]}"><span>${sb}卷</span><small>${b!=null?'最好成绩 '+b+' 分':'还没考'}</small></a>`}).join('')}</div>`).join('')}</div>
-  <div class="nav"><a href="#">← 回到目录</a><a href="#learn">去学习资料复习 →</a></div></main>`;
-}
 function makePaper(lv,sb){
   const qs=[];
   const lq=LS.filter(l=>l.lv===lv&&l.sub===sb).flatMap(l=>l.qs.map(q=>({type:'mc',q:q[0],opts:q[1],ans:q[2],how:q[3],from:l})));
@@ -297,11 +274,11 @@ function exam(lv,sb){
   if(E.done){const sc=E.score;const wrongL=[...new Set(E.qs.filter((q,i)=>q.from&&!right(q,E.a[i])).map(q=>q.from.t))];
     head=`<div class="score"><span class="big fun">${sc} 分</span><span>用时 ${Math.round(E.secs/60)} 分钟 · 答对 ${E.qs.filter((q,i)=>right(q,E.a[i])).length} / ${n} 题</span></div>${teach(sc>=90?'太棒了！你学得真扎实！':sc>=70?'不错哦！看看下面的错题讲解，下次一定更好。':'没关系，考试是为了找到还不会的地方。'+(wrongL.length?'先去复习：'+wrongL.join('、')+'。':'看看下面的讲解吧。'))}`}
   else head=`<div class="exbar"><span>共 ${n} 题，每题 ${Math.round(per*10)/10} 分</span><span id="clock">用时 0:00</span></div>`;
-  app.innerHTML=`<main class="wrap exam" style="--c:${SUBC[sb]}"><p class="crumb"><a href="#exam">考试卷</a> › 第${lv}级</p><h2 class="h2">第${lv}级 · ${sb}卷</h2>
+  app.innerHTML=`<main class="wrap exam" style="--c:${SUBC[sb]}"><p class="crumb"><a href="#lv-${lv}">目录</a> › 第${lv}级 › 考一考</p><h2 class="h2">第${lv}级 · ${sb}卷</h2>
   <p class="printonly">姓名：＿＿＿＿＿＿　日期：＿＿＿＿＿＿　得分：＿＿＿＿</p>
   ${head}<ol class="exlist">${body}</ol>
   <div class="row noprint">${E.done?`<button class="go" id="again">再考一套新题</button>`:`<button class="go" id="submit">交卷</button>`}<button class="alt" id="print">打印这张卷子</button></div>
-  <div class="nav noprint"><a href="#exam">← 回到考试卷</a></div></main>`;
+  <div class="nav noprint"><a href="#lv-${lv}">← 回到目录</a>${EXS.indexOf(sb)<2?`<a href="#exam-${lv}-${EXS.indexOf(sb)+1}">下一张：${EXS[EXS.indexOf(sb)+1]}卷 →</a>`:lv<6?`<a href="#lv-${lv+1}">去第${lv+1}级 →</a>`:''}</div></main>`;
   app.querySelectorAll('.exam [data-o]').forEach(b=>b.onclick=()=>{E.a[+b.dataset.i]=+b.dataset.o;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('picked',x===b))});
   app.querySelectorAll('.exam input[data-i]').forEach(inp=>inp.oninput=()=>{const i=+inp.dataset.i;(E.a[i]=E.a[i]||[])[+inp.dataset.k]=inp.value});
   const pr=$('print');pr.onclick=()=>{try{window.print()}catch(e){}};
@@ -327,7 +304,7 @@ document.body.insertAdjacentHTML('beforeend',`<button id="askBtn" class="askbtn"
 <section id="askBox" class="askbox" hidden aria-label="问方老师"><header><b>问方老师</b><span class="sub">有不懂的就问我吧</span><button id="askX" class="alt sm" aria-label="关闭">关闭</button></header>
 <div id="askLog" class="asklog"></div>
 <div id="askCode" class="askcode" hidden><label for="famCode">请爸爸妈妈输入家庭口令：</label><div class="row" style="margin:6px 0 0"><input id="famCode" autocomplete="off"><button class="go sm" id="famOk">确定</button></div></div>
-<form id="askF" class="askf"><textarea id="askQ" rows="2" maxlength="300" placeholder="比如：为什么影子会变长？"></textarea><button class="go" id="askGo">问</button></form></section>`);
+<form id="askF" class="askf"><button type="button" class="mic" id="mic" aria-label="按一下说话"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="vertical-align:-3px"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="currentColor" stroke-width="2" fill="none"/></svg> 说话</button><textarea id="askQ" rows="2" maxlength="300" placeholder="打字，或者按“说话”"></textarea><button class="go" id="askGo">问</button></form></section>`);
 function drawChat(wait){
   const log=$('askLog');
   log.innerHTML=(chat.length?'':`<div class="m a">你好！我是方老师。读故事、做题时有不懂的，都可以问我。我能看到你现在在哪一页哦。</div>`)+chat.map(m=>`<div class="m ${m.role==='user'?'u':'a'}">${esc(m.content)}</div>`).join('')+(wait?'<div class="m a wait">方老师想一想……</div>':'');
@@ -352,11 +329,26 @@ $('famOk').onclick=()=>{fam=$('famCode').value.trim();try{localStorage.setItem(K
 $('askF').onsubmit=e=>{e.preventDefault();const q=$('askQ').value.trim();if(!q)return;$('askQ').value='';send(q)};
 $('askQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('askF').requestSubmit()}});
 
+/* 麦克风 */
+const MIC='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="vertical-align:-3px"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
+{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const mb=$('mic');let rec=null,on=false;
+ mb.onclick=()=>{
+  if(!SR){chat.push({role:'assistant',content:'这个浏览器还不能用麦克风说话。请用电脑或安卓上的 Chrome，或者 iPhone、iPad 上的 Safari 打开；也可以用键盘上的话筒键说话。',err:1});drawChat();return}
+  if(on){rec&&rec.stop();return}
+  hush();rec=new SR();rec.lang='zh-CN';rec.interimResults=true;rec.continuous=false;
+  let fin='';
+  rec.onresult=e=>{let t='';fin='';for(const r of e.results){if(r.isFinal)fin+=r[0].transcript;else t+=r[0].transcript}$('askQ').value=fin+t};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){chat.push({role:'assistant',content:'麦克风没有打开。请在浏览器弹出的提示里点“允许”，或者在浏览器设置里允许这个网站使用麦克风。',err:1});drawChat()}};
+  rec.onend=()=>{on=false;mb.classList.remove('on');mb.innerHTML=MIC+' 说话';const q=$('askQ').value.trim();if(q){$('askQ').value='';send(q)}};
+  try{rec.start();on=true;mb.classList.add('on');mb.textContent='在听…再按停止';$('askQ').value=''}catch(e){on=false}
+ };}
+
 /* ---------- 路由 ---------- */
 function route(){hush();const h=location.hash.slice(1);const s=S.find(x=>x.id===h);
   const ls=h.startsWith('l-')&&LS.find(x=>x.id===h.slice(2));
-  const em=h.match(/^exam-([1-6])-([0-2])$/);
-  if(s)story(s);else if(ls)lesson(ls);else if(em)exam(+em[1],EXS[+em[2]]);else if(h==='exam')examList();else if(h==='learn')learn();else if(h==='math')math();else if(h==='words')words();else if(h==='library')library();else home();
+  const em=h.match(/^exam-([1-6])-([0-2])$/),mm=h.match(/^math-([1-6])$/),wm=h.match(/^words-([1-6])$/),lm=h.match(/^lv-([1-6])$/);
+  if(s)story(s);else if(ls)lesson(ls);else if(em)exam(+em[1],EXS[+em[2]]);else if(mm)math(+mm[1]);else if(wm)words(+wm[1]);
+  else{home();if(lm){const el=$('lv-'+lm[1]);if(el){el.scrollIntoView();return}}}
   if(!s&&!ls)scrollTo(0,0)}
 let py=true;try{py=localStorage.getItem(KEY+'-py')!=='0'}catch(e){}
 const pb=$('pyBtn');
