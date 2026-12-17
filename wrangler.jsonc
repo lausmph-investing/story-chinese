@@ -8,5 +8,7 @@
     { "name": "LIMITER", "namespace_id": "7101", "simple": { "limit": 10, "period": 60 } }
   ],
   "vars": { "DEEPSEEK_MODEL": "deepseek-flash" },
+  // 保留在 Cloudflare 后台添加的变量，推送部署时不清掉
+  "keep_vars": true,
   "observability": { "enabled": true }
 }
