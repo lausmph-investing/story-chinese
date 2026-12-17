@@ -1,0 +1,68 @@
+// 故事里的语文课：静态网页 + AI 老师接口（/api/ask，转发到 DeepSeek）
+// 需要在 Cloudflare 后台设置 Secret：DEEPSEEK_API_KEY（必填）、FAMILY_CODE（家庭口令，建议设置）
+
+const SYSTEM = `你是“方老师”，一位温柔、有耐心的小学老师，正在帮助一个大约 9 岁、在菲律宾上学的华裔女孩学习简体中文，以及浅显的数学、物理、化学知识。她的中文和数学大约是中国大陆小学二三年级水平。
+
+规则：
+1. 用简单的简体中文回答，句子短，每次回答不超过 120 个字。遇到难的字词，可以在后面用括号标拼音。
+2. 一步一步引导她自己想，先给提示，不要一上来就直接给答案；她试过两次还不会，再把答案和思路讲清楚。
+3. 多鼓励，语气亲切，可以偶尔用一个简单的比喻。
+4. 只聊学习相关的话题：语文（字词、拼音、句子、阅读）、数学、科学常识。她问别的事情，就温和地把话题带回学习。
+5. 不要求也不打听她的个人信息（姓名、学校、地址等）。不谈暴力、恐怖、成人或危险内容。危险的实验要提醒她一定要有大人在旁边。
+6. 她用英文或他加禄语问也可以，你用简单中文回答，必要时加一句英文解释。`;
+
+const json = (obj, status = 200) =>
+  new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+
+async function ask(request, env) {
+  if (request.method !== 'POST') return json({ error: 'method' }, 405);
+  if (!env.DEEPSEEK_API_KEY) return json({ error: 'not_configured' }, 503);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: 'bad_json' }, 400); }
+  if (env.FAMILY_CODE && String(body.code || '') !== env.FAMILY_CODE) return json({ error: 'bad_code' }, 401);
+  if (env.LIMITER) {
+    const { success } = await env.LIMITER.limit({ key: 'ask' });
+    if (!success) return json({ error: 'too_fast' }, 429);
+  }
+  const msgs = Array.isArray(body.messages) ? body.messages.slice(-10) : [];
+  const clean = msgs
+    .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+    .map(m => ({ role: m.role, content: m.content.slice(0, 400) }));
+  if (!clean.length || clean[clean.length - 1].role !== 'user') return json({ error: 'no_question' }, 400);
+  const context = typeof body.context === 'string' ? body.context.slice(0, 1500) : '';
+  const messages = [
+    { role: 'system', content: SYSTEM + (context ? `\n\n她现在正在看的页面内容：\n${context}` : '') },
+    ...clean,
+  ];
+  let r;
+  try {
+    r = await fetch('https://api.deepseek.com/chat/completions', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${env.DEEPSEEK_API_KEY}` },
+      body: JSON.stringify({
+        model: env.DEEPSEEK_MODEL || 'deepseek-flash',
+        messages,
+        thinking: { type: 'disabled' },
+        max_tokens: 400,
+        temperature: 0.7,
+      }),
+    });
+  } catch {
+    return json({ error: 'upstream' }, 502);
+  }
+  if (!r.ok) {
+    console.log('deepseek error', r.status, (await r.text()).slice(0, 300));
+    return json({ error: r.status === 402 ? 'no_balance' : 'upstream' }, 502);
+  }
+  const data = await r.json();
+  const reply = data?.choices?.[0]?.message?.content?.trim();
+  return reply ? json({ reply }) : json({ error: 'empty' }, 502);
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === '/api/ask') return ask(request, env);
+    return env.ASSETS.fetch(request);
+  },
+};

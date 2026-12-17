@@ -1,5 +1,12 @@
 {
   "name": "story-chinese",
+  "main": "src/index.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" }
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // AI 老师限流：全家每分钟最多 10 次提问
+  "ratelimits": [
+    { "name": "LIMITER", "namespace_id": "7101", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "vars": { "DEEPSEEK_MODEL": "deepseek-flash" },
+  "observability": { "enabled": true }
 }

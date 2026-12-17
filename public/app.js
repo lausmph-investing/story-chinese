@@ -41,6 +41,7 @@ const plain=t=>t.replace(/<[^>]+>/g,'').replace(/[\[\]]/g,'');
 
 const app=$('app');
 let filter='全部';
+let CTX='首页';
 const para=(t,s)=>t.replace(/\[([^\]]+)\]/g,(m,w)=>{const x=s.words.find(v=>v[0]===w);return `<mark data-say="${w}"><ruby>${w}<rt>${x?x[1]:''}</rt></ruby></mark>`});
 const bindSay=root=>root.querySelectorAll('[data-say]').forEach(e=>e.onclick=()=>say(e.dataset.say));
 
@@ -48,6 +49,7 @@ const bindSay=root=>root.querySelectorAll('[data-say]').forEach(e=>e.onclick=()=
 function home(){
   const subs=['全部','数学','物理','化学'];
   const pct=o=>o.t?Math.round(o.r/o.t*100)+'%':'还没做';
+  CTX='首页：她正在选故事或练习。';
   app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>故事里的语文课</h1><p>读数学、物理、化学的小故事，听方老师讲知识，认生字、做练习。答对一题，得一颗星！</p><span class="stars">我的星星：${total()} / ${totalQ}</span></div>${teach('你好！我是方老师。先挑一个故事读一读，读完我给你讲里面的知识。也可以去“口算练习”和“字词练习”，题目做不完哦！')}</div></header>
   <main class="wrap">
   <div class="tiles">
@@ -65,6 +67,7 @@ function home(){
 /* ---------- 故事页 ---------- */
 function story(s){
   const i=S.indexOf(s),L=s.lesson;
+  CTX=`故事《${s.title}》（${s.sub}）：${plain(s.text.join(''))}\n老师小课「${L.t}」：${L.pts.join(' ')}\n题目：${s.qs.map((q,k)=>(k+1)+'. '+q[0]+' 选项：'+q[1].join('/')).join('；')}`;
   const lessonHtml=`<p class="lt">${L.t}</p><ol>${L.pts.map(p=>`<li>${p}</li>`).join('')}</ol><p class="try">试一试：${L.try}</p><button class="alt sm" id="sayL">听老师讲</button>`;
   app.innerHTML=`<main class="wrap" style="--c:${COL[s.sub]}"><div class="story">
   <section><div class="pane"><div class="pic">${PIC[s.id]}</div><span class="tag">${s.sub}</span><h2>${s.title}</h2>
@@ -130,6 +133,7 @@ function math(){
 function newM(){M.cur=GEN[M.lv]();M.tries=0;drawM();$('mt').innerHTML=teach(M.streak>=3?`连对 ${M.streak} 题，真厉害！继续加油！`:'算好了把答案填进去，按“检查”。不会也没关系，答错了我来讲。')}
 function drawM(){
   const c=M.cur,lab=c.labels||['答案'];
+  CTX=`口算练习（${M.lv}），当前题目：${c.q}。正确答案：${c.ans.join('，余数 ')}（不要直接告诉她答案，先引导）。解题思路：${plain(c.how)}`;
   $('mq').innerHTML=`<p class="mq">${c.q}</p><form id="mf" class="mform">${lab.map((l,i)=>`<label>${l}<input id="ma${i}" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></label>`).join('')}<button class="go">检查</button><button type="button" class="alt" id="skip">换一题</button></form><div id="mr"></div>`;
   $('ma0').focus({preventScroll:true});
   $('skip').onclick=newM;
@@ -168,6 +172,7 @@ function words(){
 function newW(){let c;for(let k=0;k<5&&!(c&&c.ans>=0&&c.opts.length===3);k++)c=pick(WGEN)();W.cur=c;W.tries=0;drawW();$('wt').innerHTML=teach(W.streak>=3?`连对 ${W.streak} 题！你的字词越来越棒了！`:'选一个你觉得对的答案。答错了我会告诉你为什么。')}
 function drawW(){
   const c=W.cur;
+  CTX=`字词练习，当前题目：${plain(c.q)} 选项：${c.opts.join(' / ')}。正确答案：${c.opts[c.ans]}（先给提示，不要直接说答案）。`;
   $('wq').innerHTML=`<p class="mq wq">${c.q}</p><div class="opts">${c.opts.map((o,j)=>`<button data-o="${j}">${'ABC'[j]}. ${o}</button>`).join('')}</div><div id="wr" class="row"><button class="alt" id="wskip">换一题</button></div>`;
   $('wskip').onclick=newW;
   $('wq').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
@@ -182,6 +187,7 @@ function drawW(){
 
 /* ---------- 学习资料 ---------- */
 function library(){
+  CTX='学习资料页：知识小课、生字表、词语表。';
   const subs=['数学','物理','化学'];
   app.innerHTML=`<main class="wrap"><h2 class="h2">学习资料</h2>
   <p>方老师把每个故事里的知识整理成了小课，还有全部生字的拼音、偏旁和组词。</p>
@@ -193,6 +199,40 @@ function library(){
   <div class="nav"><a href="#">← 回到目录</a></div></main>`;
   bindSay(app);
 }
+
+/* ---------- AI 老师 ---------- */
+const CK=KEY+'-chat';
+let chat=[];try{chat=JSON.parse(sessionStorage.getItem(CK)||'[]')}catch(e){}
+let fam='';try{fam=localStorage.getItem(KEY+'-code')||''}catch(e){}
+const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.body.insertAdjacentHTML('beforeend',`<button id="askBtn" class="askbtn">${TEACHER}<span>问方老师</span></button>
+<section id="askBox" class="askbox" hidden aria-label="问方老师"><header><b>问方老师</b><span class="sub">有不懂的就问我吧</span><button id="askX" class="alt sm" aria-label="关闭">关闭</button></header>
+<div id="askLog" class="asklog"></div>
+<div id="askCode" class="askcode" hidden><label for="famCode">请爸爸妈妈输入家庭口令：</label><div class="row" style="margin:6px 0 0"><input id="famCode" autocomplete="off"><button class="go sm" id="famOk">确定</button></div></div>
+<form id="askF" class="askf"><textarea id="askQ" rows="2" maxlength="300" placeholder="比如：为什么影子会变长？"></textarea><button class="go" id="askGo">问</button></form></section>`);
+function drawChat(wait){
+  const log=$('askLog');
+  log.innerHTML=(chat.length?'':`<div class="m a">你好！我是方老师。读故事、做题时有不懂的，都可以问我。我能看到你现在在哪一页哦。</div>`)+chat.map(m=>`<div class="m ${m.role==='user'?'u':'a'}">${esc(m.content)}</div>`).join('')+(wait?'<div class="m a wait">方老师想一想……</div>':'');
+  log.scrollTop=log.scrollHeight;
+}
+const ERR={not_configured:'AI 老师还没有开通，请爸爸妈妈在 Cloudflare 里设置好 DeepSeek 密钥。',too_fast:'问得太快啦，休息一分钟再问吧。',no_balance:'AI 老师的额度用完了，请爸爸妈妈充值。',upstream:'方老师有点忙，过一会儿再试试。',empty:'方老师没听清，再问一次吧。',offline:'现在连不上 AI 老师。它只在正式网址上能用，也要连着网络。'};
+async function send(q){
+  chat.push({role:'user',content:q});drawChat(true);$('askGo').disabled=true;
+  try{
+    const r=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:fam,context:CTX,messages:chat.filter(m=>!m.err).slice(-10).map(m=>({role:m.role,content:m.content}))})});
+    const d=await r.json().catch(()=>({error:'offline'}));
+    if(d.reply){chat.push({role:'assistant',content:d.reply});say(d.reply)}
+    else if(d.error==='bad_code'){chat.pop();$('askCode').hidden=false;$('famCode').focus();$('askQ').value=q}
+    else chat.push({role:'assistant',content:ERR[d.error]||ERR.offline,err:1});
+  }catch(e){chat.push({role:'assistant',content:ERR.offline,err:1})}
+  try{sessionStorage.setItem(CK,JSON.stringify(chat.filter(m=>!m.err)))}catch(e){}
+  $('askGo').disabled=false;drawChat();
+}
+$('askBtn').onclick=()=>{const b=$('askBox');b.hidden=!b.hidden;if(!b.hidden){drawChat();$('askQ').focus()}};
+$('askX').onclick=()=>{$('askBox').hidden=true;hush()};
+$('famOk').onclick=()=>{fam=$('famCode').value.trim();try{localStorage.setItem(KEY+'-code',fam)}catch(e){}$('askCode').hidden=true;const q=$('askQ').value.trim();if(q){$('askQ').value='';send(q)}};
+$('askF').onsubmit=e=>{e.preventDefault();const q=$('askQ').value.trim();if(!q)return;$('askQ').value='';send(q)};
+$('askQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('askF').requestSubmit()}});
 
 /* ---------- 路由 ---------- */
 function route(){hush();const h=location.hash.slice(1);const s=S.find(x=>x.id===h);
