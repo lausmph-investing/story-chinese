@@ -69,8 +69,11 @@ function path(){return LVS().flatMap(order)}
 function home(){
   CTX='目录页：她正在选择要学的课。';
   const all=path(),nx=all.find(l=>!P.done[l.id]);
-  app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>故事里的语文课</h1><p>跟着方老师，从第1级开始，一课一课往下学。每一级学完，先练一练，再考一考。故事是送给你的课外书，想读就读。</p><a class="cont alt2" href="#games">玩小游戏</a> <span class="stars">已学会 ${all.filter(l=>P.done[l.id]).length} / ${all.length} 课</span>${nx?`<p style="margin:16px 0 0"><a class="cont" href="#l-${nx.id}">继续学习：第${nx.lv}级 · ${nx.t} →</a></p>`:''}</div>${teach('你好！我是方老师。从上往下，一课一课学就好。哪里不懂，就点右下角的“问方老师”，可以打字，也可以按麦克风说话。')}</div></header>
-  <main class="wrap">${LVS().map(lv=>{const L=order(lv),d=L.filter(l=>P.done[l.id]).length,st=S.filter(x=>x.lv===lv);let n=0;
+  app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>故事里的语文课</h1><p>跟着方老师，从第1级开始，一课一课往下学。每一级学完，先练一练，再考一考。故事是送给你的课外书，想读就读。</p><a class="cont alt2" href="#games">玩小游戏</a> <a class="cont alt2" href="#typing-sec">学打字</a> <span class="stars">已学会 ${all.filter(l=>P.done[l.id]).length} / ${all.length} 课</span>${nx?`<p style="margin:16px 0 0"><a class="cont" href="#l-${nx.id}">继续学习：第${nx.lv}级 · ${nx.t} →</a></p>`:''}</div>${teach('你好！我是方老师。从上往下，一课一课学就好。哪里不懂，就点右下角的“问方老师”，可以打字，也可以按麦克风说话。')}</div></header>
+  <main class="wrap"><section class="lvsec" id="typing-sec"><h2 class="h2">辅助课 · 学打字 <small>${TY.filter((L,k)=>P.type[k+1]).length}/${TY.length}</small></h2><p class="note" style="margin-top:0">想在电脑上打中文？先学这一门。会了以后，随时可以回来玩打字游戏。</p>
+    <ol class="path">${TY.map((L,k)=>`<li class="${P.type[k+1]?'ok':''}"><a href="#type-${k+1}" style="--c:#0f9b8e"><span class="num">${k+1}</span><span class="tag">打字</span><span class="pt">${L.t}</span><span class="st">${P.type[k+1]?'学会了 ✓':''}</span></a></li>`).join('')}
+    <li><a href="#game-rain" style="--c:#0f9b8e"><span class="num">玩</span><span class="tag">游戏</span><span class="pt">字母雨</span></a></li><li><a href="#game-bubble" style="--c:#0f9b8e"><span class="num">玩</span><span class="tag">游戏</span><span class="pt">拼音泡泡</span></a></li></ol></section>
+  ${LVS().map(lv=>{const L=order(lv),d=L.filter(l=>P.done[l.id]).length,st=S.filter(x=>x.lv===lv);let n=0;
     return `<section class="lvsec" id="lv-${lv}"><h2 class="h2">第${lv}级 · ${LVN[lv]} <small>${d}/${L.length}</small></h2>
     <ol class="path">${L.map(l=>`<li class="${P.done[l.id]?'ok':''}${nx===l?' now':''}"><a href="#l-${l.id}" style="--c:${SUBC[l.sub]}"><span class="num">${++n}</span><span class="tag">${l.sub}</span><span class="pt">${l.t}</span><span class="st">${P.done[l.id]?'学会了 ✓':nx===l?'下一课':''}</span></a></li>`).join('')}
     <li class="sep">练一练</li>
@@ -430,10 +433,150 @@ function g24(){
     else $('r24').innerHTML=teach(`你的算式等于 ${Math.round(v*100)/100}，还不是 24，再想想！`)};
   draw();
 }
+/* ---------- 辅助课：学打字 ---------- */
+const TY=window.TYPING||[];P.type=P.type||{};
+const KROWS=['qwertyuiop','asdfghjkl;','zxcvbnm,./'];
+const FINGER={};[['qaz','左手小指',0],['wsx','左手无名指',1],['edc','左手中指',2],['rfvtgb','左手食指',3],['yhnujm','右手食指',4],['ik,','右手中指',5],['ol.','右手无名指',6],['p;/','右手小指',7]].forEach(([ks,n,c])=>[...ks].forEach(k=>FINGER[k]=[n,c]));FINGER[' ']=['大拇指',8];
+const kbd=()=>`<div class="kbd">${KROWS.map((r,i)=>`<div class="krow" style="margin-left:${i*18}px">${[...r].map(k=>`<span class="key f${FINGER[k][1]}${k==='f'||k==='j'?' bump':''}" data-k="${k}">${k===';'?';':k.toUpperCase()}</span>`).join('')}</div>`).join('')}<div class="krow"><span class="key f8 space" data-k=" ">空格</span></div></div>`;
+const toneless=p=>p.replace(/[ǖǘǚǜü]/g,'v').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'').toLowerCase();
+function typing(n){
+  const L=TY[n-1];if(!L){home();return}
+  CTX=`辅助课·学打字 第${n}课「${L.t}」：${plain(L.talk.join(' '))}`;
+  const steps=L.talk,done=P.type[n];
+  app.innerHTML=`<main class="wrap" style="--c:#0f9b8e"><p class="crumb"><a href="#typing">目录</a> › 辅助课 · 学打字 › 第 ${n} 课</p>
+  <span class="tag">打字</span><h2 class="h2" style="margin-top:6px">${L.t}</h2>
+  <section class="pane talk"><h3 class="sec">方老师一步一步讲</h3><div id="steps"></div>
+  <div class="row"><button class="go" id="nextStep">我懂了，下一步 →</button><button class="alt" id="again">再听一遍</button><button class="alt" id="stop">停一停</button></div></section>
+  <section class="pane" id="after" hidden style="margin-top:20px"><h3 class="sec">动手练一练</h3><div id="tp"></div></section>
+  <div class="nav"><a href="#typing">← 回到目录</a>${TY[n]?`<a href="#type-${n+1}">下一课：${TY[n].t} →</a>`:`<a href="#game-rain">去玩打字游戏 →</a>`}</div></main>`;
+  let cur=done?steps.length:1;
+  const draw=()=>{$('steps').innerHTML=steps.slice(0,cur).map((t,i)=>`<div class="step${i===cur-1?' cur':''}">${teach(`<span class="stepn">第 ${i+1} 步 / 共 ${steps.length} 步</span>${t}`)}</div>`).join('');
+    const end=cur>=steps.length;$('nextStep').textContent=end?'讲完了，去练习 ↓':'我懂了，下一步 →';if(end&&$('after').hidden){$('after').hidden=false;startT()}};
+  const speak=()=>say(plain(steps[cur-1]));
+  $('nextStep').onclick=()=>{if(cur<steps.length){cur++;draw();speak()}else $('after').scrollIntoView({behavior:'smooth'})};
+  $('again').onclick=speak;$('stop').onclick=hush;
+  const finish=msg=>{P.type[n]=1;save();$('tp').insertAdjacentHTML('beforeend',`<div class="done fun">${msg}<br><button class="alt" id="tredo" style="margin-top:8px">再练一遍</button>${TY[n]?` <a class="cont" href="#type-${n+1}" style="margin-top:8px">下一课 →</a>`:''}</div>`);$('tredo').onclick=startT;say('练完了，真棒')};
+  function startT(){({keys:keyDrill,ime:imeDrill,real:realDrill})[L.kind](L.items,finish)}
+  draw();scrollTo(0,0);speak();
+}
+function keyDrill(items,finish){
+  let i=0,pos=0,ok=0,bad=0,t0=0;
+  $('tp').innerHTML=`<p class="tline" id="tline"></p><p class="thint" id="thint"></p>${kbd()}<input id="tin" class="tin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="在这里打字"><p class="gstat" id="tst">第 1 / ${items.length} 行</p>`;
+  const tin=$('tin');
+  const show=()=>{const s=items[i];$('tline').innerHTML=[...s].map((c,k)=>`<span class="${k<pos?'tok':k===pos?'tcur':''}">${c===' '?'&nbsp;':c}</span>`).join('');
+    const c=s[pos];app.querySelectorAll('.key').forEach(k=>k.classList.toggle('lit',k.dataset.k===c));
+    $('thint').innerHTML=c!=null?`下一个：<b>${c===' '?'空格':c.toUpperCase()}</b>　用<b>${FINGER[c]?FINGER[c][0]:'手指'}</b>`:'';
+    $('tst').textContent=`第 ${i+1} / ${items.length} 行　打对 ${ok} 个　打错 ${bad} 个`};
+  const hit=ch=>{if(i>=items.length)return;if(!t0)t0=Date.now();ch=ch.toLowerCase();const want=items[i][pos];
+    if(ch===want){ok++;pos++;if(pos>=items[i].length){i++;pos=0;if(i>=items.length){show2();return}}}
+    else{bad++;const k=app.querySelector(`.key[data-k="${CSS.escape(ch)}"]`);if(k){k.classList.add('miss');setTimeout(()=>k.classList.remove('miss'),300)}$('tline').classList.add('shake');setTimeout(()=>$('tline')&&$('tline').classList.remove('shake'),300)}
+    show()};
+  const show2=()=>{const sec=Math.max(1,(Date.now()-t0)/1000),acc=Math.round(ok/(ok+bad)*100);$('tline').textContent='全部打完！';$('thint').textContent='';app.querySelectorAll('.key').forEach(k=>k.classList.remove('lit'));tin.blur();
+    finish(`正确率 ${acc}%，每分钟打 ${Math.round(ok/sec*60)} 个键。${acc>=90?'又准又稳！':'下次慢一点，争取打得更准。'}`)};
+  tin.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229){$('thint').innerHTML='<b style="color:var(--bad)">现在是中文输入法。请先切换到英文模式（Windows 按 Shift，苹果电脑按 Control + 空格），再打字母。</b>';return}
+    if(e.key.length===1&&!e.ctrlKey&&!e.metaKey){e.preventDefault();hit(e.key)}});
+  tin.addEventListener('input',()=>{const v=tin.value;tin.value='';for(const ch of v)hit(ch)});
+  $('tp').onclick=()=>tin.focus();
+  show();tin.focus();
+}
+function imeDrill(items,finish){
+  let i=0,typed='',first=0,miss=false;
+  $('tp').innerHTML=`<p class="thint">打出下面这个<b>${items[0][0].length>1?'词':'字'}</b>的拼音，再按<b>空格</b>（选第 1 个）或<b>数字键</b>选字。</p><div class="ime"><div class="imet" id="imet"></div><div class="imebox"><div class="imepy" id="imepy">&nbsp;</div><div class="imec" id="imec"></div></div><div class="imeout" id="imeout"></div></div><input id="tin" class="tin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="在这里打拼音"><p class="gstat" id="tst"></p><div id="imh"></div>`;
+  const tin=$('tin');let outs=[];
+  const show=()=>{if(i>=items.length)return;const it=items[i];$('imet').innerHTML=`请打：<b class="hz2">${it[0]}</b>`;$('imepy').textContent=typed||'\u00a0';
+    $('imec').innerHTML=typed===it[1]?it[2].map((c,k)=>`<button class="imecand" data-k="${k}">${k+1}.${c}</button>`).join(''):(typed&&it[1].startsWith(typed)?'<span class="soft">继续打……</span>':'');
+    $('imeout').textContent=outs.join(' ');$('tst').textContent=`第 ${i+1} / ${items.length} 个　一次就选对 ${first} 个`;
+    $('imec').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>choose(+b.dataset.k))};
+  const choose=k=>{const it=items[i];if(typed!==it[1])return;
+    if(it[2][k]===it[0]){if(!miss)first++;outs.push(it[0]);say(it[0]);i++;typed='';miss=false;$('imh').innerHTML='';if(i>=items.length){$('imeout').textContent=outs.join(' ');$('imepy').textContent='\u00a0';$('imec').innerHTML='';$('imet').textContent='全部打完！';tin.blur();finish(`${items.length} 个里，一次就选对 ${first} 个。${first===items.length?'太厉害了！':'选字前先看清楚，就能更准。'}`);return}}
+    else{miss=true;$('imh').innerHTML=teach(`你选的是“${it[2][k]}”，我们要的是“${it[0]}”。它在第 ${it[2].indexOf(it[0])+1} 个，按数字 ${it[2].indexOf(it[0])+1}${it[2].indexOf(it[0])===0?' 或空格':''}。`)}
+    show()};
+  const key=ch=>{if(i>=items.length)return;const it=items[i];
+    if(/^[a-z]$/.test(ch)){const t=typed+ch;if(it[1].startsWith(t)){typed=t;$('imh').innerHTML=''}else{$('imh').innerHTML=teach(`“${it[0]}”的拼音是 <b>${it[1]}</b>，下一个字母是 <b>${it[1][typed.length]}</b>。${/v/.test(it[1])&&!/v/.test(typed)?'记住：ü 用 v 来打。':''}`)}}
+    else if(ch===' '){if(typed===it[1])choose(0)}else if(/^[1-9]$/.test(ch)){if(typed===it[1]&&+ch<=it[2].length)choose(+ch-1)}
+    else if(ch==='Backspace')typed=typed.slice(0,-1);
+    show()};
+  tin.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229){$('imh').innerHTML=teach('这个练习用的是网站自带的练习输入法，请先把电脑的输入法切换到<b>英文模式</b>。');return}
+    if(e.key==='Backspace'||(e.key.length===1&&!e.ctrlKey&&!e.metaKey)){e.preventDefault();key(e.key.length===1?e.key.toLowerCase():e.key)}});
+  tin.addEventListener('input',()=>{const v=tin.value;tin.value='';for(const ch of v)key(ch.toLowerCase())});
+  $('tp').onclick=e=>{if(!e.target.closest('button'))tin.focus()};
+  show();tin.focus();
+}
+function realDrill(items,finish){
+  let i=0;const norm=s=>s.replace(/\s/g,'').replace(/,/g,'，').replace(/\.$/,'。').replace(/!/g,'！').replace(/\?/g,'？');
+  $('tp').innerHTML=`<p class="thint">先切换到中文输入法，再照着打下面的句子，打完按回车或点“检查”。</p><p class="tline hz2" id="rt"></p><input id="rin" class="rin" autocomplete="off" aria-label="在这里打句子"><div class="row"><button class="go" id="rchk">检查</button><button class="alt" id="rskip">跳过这一句</button></div><p class="gstat" id="tst"></p><div id="rh"></div>`;
+  const show=()=>{$('rt').textContent=items[i];$('rin').value='';$('tst').textContent=`第 ${i+1} / ${items.length} 句`;$('rin').focus()};
+  const next=()=>{i++;if(i>=items.length){$('rt').textContent='全部打完！';$('rin').disabled=true;finish('你已经会用电脑打中文句子了！以后可以在“问方老师”里打字提问。');return}show()};
+  const chk=()=>{const v=norm($('rin').value),w=items[i];
+    if(v===w){$('rh').innerHTML=teach('完全正确！');say(w);setTimeout(()=>{$('rh').innerHTML='';next()},900)}
+    else if(v.replace(/[，。！？]/g,'')===w.replace(/[，。！？]/g,''))$('rh').innerHTML=teach('字都打对了！再看看<b>标点符号</b>：句子里的标点要一样哦。');
+    else{let k=0;while(k<v.length&&v[k]===w[k])k++;$('rh').innerHTML=teach(`前 ${k} 个都对了。第 ${k+1} 个应该是“${w[k]}”${v[k]?`，你打的是“${v[k]}”`:''}。按退格键删掉再改一改。`)}};
+  $('rchk').onclick=chk;$('rskip').onclick=next;
+  $('rin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();chk()}});
+  show();
+}
+function typingHome(){
+  CTX='辅助课·学打字目录。';
+  app.innerHTML=`<main class="wrap"><p class="crumb"><a href="#">目录</a></p><h2 class="h2">辅助课 · 学打字</h2><p>学会用键盘打字母，再学会用拼音输入法打汉字。最好用有键盘的电脑来学。</p>
+  <ol class="path">${TY.map((L,k)=>`<li class="${P.type[k+1]?'ok':''}"><a href="#type-${k+1}" style="--c:#0f9b8e"><span class="num">${k+1}</span><span class="tag">打字</span><span class="pt">${L.t}</span><span class="st">${P.type[k+1]?'学会了 ✓':''}</span></a></li>`).join('')}
+  <li class="sep">打字游戏</li>
+  <li><a href="#game-rain" style="--c:#0f9b8e"><span class="num">玩</span><span class="tag">游戏</span><span class="pt">字母雨：字母掉下来，快打掉它</span></a></li>
+  <li><a href="#game-bubble" style="--c:#0f9b8e"><span class="num">玩</span><span class="tag">游戏</span><span class="pt">拼音泡泡：打出拼音，戳破泡泡</span></a></li></ol>
+  <div class="nav"><a href="#">← 回到目录</a></div></main>`;
+}
+/* 打字游戏 1：字母雨 */
+function gRain(){
+  CTX='小游戏：字母雨，字母从上面掉下来，按对应的键把它打掉。';
+  app.innerHTML=gwrap('字母雨',`<p>字母从天上掉下来，<b>按键盘上同样的字母</b>，就能把它打掉。掉到地上会扣一颗心，三颗心用完游戏结束。请先切换到<b>英文模式</b>。</p>
+  <div class="filters"><button data-m="home">只有中间一排</button><button data-m="all">全部字母</button></div><div id="rainbox"></div>`);
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>rainRun(b.dataset.m));
+}
+function rainRun(mode){
+  const pool=mode==='home'?'asdfghjkl':'abcdefghijklmnopqrstuvwxyz';
+  $('rainbox').innerHTML=`<p class="gstat">得分 <b id="rs">0</b>　<span id="rl">❤❤❤</span>　${P.games['rain'+mode]?'最高 '+P.games['rain'+mode]:''}</p><div class="rain" id="rain" tabindex="0"><input id="tin" class="tin hid" autocomplete="off" autocapitalize="off" aria-label="打字"></div>`;
+  const box=$('rain'),tin=$('tin');let drops=[],score=0,life=3,last=0,gap=1400,speed=40,alive=true,id=0;
+  const H=()=>box.clientHeight;
+  const spawn=()=>{const c=pick([...pool]);const el=document.createElement('span');el.className='drop';el.textContent=c.toUpperCase();el.style.left=rnd(4,88)+'%';box.appendChild(el);drops.push({c,el,y:-40,id:id++})};
+  const hit=ch=>{if(!alive)return;ch=ch.toLowerCase();let best=null;for(const d of drops)if(d.c===ch&&(!best||d.y>best.y))best=d;
+    if(best){score++;$('rs').textContent=score;best.el.classList.add('pop');setTimeout(()=>best.el.remove(),200);drops=drops.filter(d=>d!==best);if(score%8===0){gap=Math.max(500,gap-120);speed+=6}}
+    else{box.classList.add('shake');setTimeout(()=>box.classList.remove('shake'),250)}};
+  const over=()=>{alive=false;const k='rain'+mode,b=P.games[k]||0;if(score>b){P.games[k]=score;save()}
+    $('rainbox').insertAdjacentHTML('beforeend',`<div class="done fun">游戏结束！得分 ${score}${score>b?'，新纪录！':''}<br><button class="go" id="ragain" style="margin-top:8px">再玩一次</button></div>`);$('ragain').onclick=()=>rainRun(mode);say('游戏结束')};
+  let t=performance.now();
+  const loop=now=>{if(!alive||!document.body.contains(box))return;const dt=(now-t)/1000;t=now;
+    if(now-last>gap){spawn();last=now}
+    for(const d of drops.slice()){d.y+=speed*dt;d.el.style.transform=`translateY(${d.y}px)`;if(d.y>H()-40){d.el.remove();drops=drops.filter(x=>x!==d);life--;$('rl').textContent='❤'.repeat(Math.max(0,life))+'♡'.repeat(3-Math.max(0,life));if(life<=0){over();return}}}
+    requestAnimationFrame(loop)};
+  tin.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key.length===1){e.preventDefault();hit(e.key)}});
+  tin.addEventListener('input',()=>{const v=tin.value;tin.value='';for(const ch of v)hit(ch)});
+  box.onclick=()=>tin.focus();tin.focus();requestAnimationFrame(loop);
+}
+/* 打字游戏 2：拼音泡泡 */
+function gBubble(){
+  CTX='小游戏：拼音泡泡，打出词语的拼音（不带声调，ü 用 v）戳破泡泡。';
+  const W=window.TYPEWORDS||[];
+  app.innerHTML=gwrap('拼音泡泡',`<p>泡泡里有词语，<b>打出它的拼音</b>（不打声调，ü 用 v，字母连着打），泡泡就会破。60 秒内能戳破几个？请切换到<b>英文模式</b>。</p>
+  <label class="chk"><input type="checkbox" id="bpy" checked> 显示拼音提示</label>
+  <p class="gstat"><span id="btm">60</span> 秒　戳破 <b id="bs">0</b> 个　${P.games.bubble?'最高 '+P.games.bubble:''}</p>
+  <div class="bubbles" id="bb"></div><input id="bin" class="rin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="在这里打拼音" aria-label="打拼音"><div id="bend"></div>`);
+  let score=0,end=Date.now()+60000,alive=true;const bb=$('bb');
+  const add=()=>{const w=pick(W);const el=document.createElement('button');el.className='bub2';el.innerHTML=`<span class="hz">${w[0]}</span><small>${w[1]}</small>`;el.dataset.p=w[1];el.style.left=rnd(2,80)+'%';el.style.animationDuration=rnd(9,13)+'s';el.onclick=()=>{say(w[0]);$('bin').focus()};bb.appendChild(el);el.addEventListener('animationend',()=>el.remove())};
+  const sync=()=>bb.classList.toggle('nopyh',!$('bpy').checked);$('bpy').onchange=sync;
+  $('bin').addEventListener('input',()=>{if(!alive)return;const v=toneless($('bin').value);const el=[...bb.children].find(e=>e.dataset.p===v&&!e.classList.contains('pop'));
+    if(el){score++;$('bs').textContent=score;el.classList.add('pop');say(el.querySelector('.hz').textContent);setTimeout(()=>el.remove(),250);$('bin').value=''}});
+  for(let k=0;k<3;k++)setTimeout(add,k*700);
+  const iv=setInterval(()=>{if(!document.body.contains(bb)){clearInterval(iv);return}const left=Math.max(0,Math.ceil((end-Date.now())/1000));$('btm').textContent=left;
+    if(bb.children.length<5)add();
+    if(left<=0){clearInterval(iv);alive=false;bb.innerHTML='';const b=P.games.bubble||0;if(score>b){P.games.bubble=score;save()}
+      $('bend').innerHTML=`<div class="done fun">时间到！戳破了 ${score} 个泡泡${score>b?'，新纪录！':''}<br><button class="go" id="bagain" style="margin-top:8px">再玩一次</button></div>`;$('bagain').onclick=gBubble;say('时间到')}},1000);
+  $('bin').focus();
+}
 const GAMES={
   match:{t:'翻牌配对',d:'把词语和拼音配成对，考考记忆力',c:'var(--red)',run:gMatch,best:()=>P.games.match?'最少 '+P.games.match+' 步':''},
   speed:{t:'60 秒口算',d:'限时抢答，看你能答对几道',c:'var(--math)',run:gSpeed,best:()=>{const v=Object.keys(P.games).filter(k=>k.startsWith('speed')).map(k=>P.games[k]);return v.length?'最高 '+Math.max(...v)+' 题':''}},
   build:{t:'偏旁拼字',d:'一个部件加上不同偏旁，变出新字',c:'var(--phy)',run:gBuild,best:()=>''},
+  rain:{t:'字母雨',d:'字母掉下来，快按键打掉它',c:'#0f9b8e',run:gRain,best:()=>{const v=['rainhome','rainall'].map(k=>P.games[k]||0);return Math.max(...v)?'最高 '+Math.max(...v)+' 分':''}},
+  bubble:{t:'拼音泡泡',d:'打出拼音，戳破词语泡泡',c:'#0f9b8e',run:gBubble,best:()=>P.games.bubble?'最高 '+P.games.bubble+' 个':''},
   t24:{t:'24 点',d:'四个数字算出 24，锻炼数学脑',c:'#1f9d55',run:g24,best:()=>P.games.t24?'已解出 '+P.games.t24+' 组':''}
 };
 
@@ -536,6 +679,7 @@ if(ACC)api('load',{token:ACC.token}).then(r=>{if(r.error==='bad_token'){ACC=null
 function route(){hush();const h=location.hash.slice(1);const s=S.find(x=>x.id===h);
   const ls=h.startsWith('l-')&&LS.find(x=>x.id===h.slice(2));
   const em=h.match(/^exam-([1-9])-([0-2])$/),mm=h.match(/^math-([1-9])$/),wm=h.match(/^words-([1-9])$/),lm=h.match(/^lv-([1-9])$/),gm=h.match(/^game-(\w+)$/);
+  const tm=h.match(/^type-(\d+)$/);if(tm){typing(+tm[1]);return}if(h==='typing'){typingHome();scrollTo(0,0);return}
   if(gm&&GAMES[gm[1]]){GAMES[gm[1]].run();scrollTo(0,0);return}
   if(s)story(s);else if(ls)lesson(ls);else if(em)exam(+em[1],EXS[+em[2]]);else if(mm)math(+mm[1]);else if(wm)words(+wm[1]);
   else{home();if(lm){const el=$('lv-'+lm[1]);if(el){el.scrollIntoView();return}}}
