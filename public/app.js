@@ -573,12 +573,100 @@ function gBubble(){
       $('bend').innerHTML=`<div class="done fun">时间到！戳破了 ${score} 个泡泡${score>b?'，新纪录！':''}<br><button class="go" id="bagain" style="margin-top:8px">再玩一次</button></div>`;$('bagain').onclick=gBubble;say('时间到')}},1000);
   $('bin').focus();
 }
+/* ---------- 更多小游戏 ---------- */
+const GD=window.GDATA||{IDIOMS:[],POEMS:[],SORTS:[]};
+const roundEnd=(box,msg,again)=>{box.innerHTML=`<div class="done fun">${msg}<br><button class="go" id="gagain" style="margin-top:8px">再玩一次</button></div>`;$('gagain').onclick=again;say('完成了')};
+/* 5 成语填空 */
+function gIdiom(){
+  CTX='小游戏：成语填空，四字成语里缺一个字，从四个字里选出来。';
+  let n=0,right=0;const N=10,used=new Set();
+  app.innerHTML=gwrap('成语填空',`<p>每个成语缺了一个字，看看意思，选出正确的字。一共 ${N} 题。</p><div class="pane" id="iq"></div><div id="it"></div>`);
+  const q=()=>{if(n>=N){const b=P.games.idiom||0;if(right>b){P.games.idiom=right;save()}roundEnd($('iq'),`答对 ${right} / ${N} 题${right>b?'，新纪录！':''}`,gIdiom);$('it').innerHTML='';return}
+    n++;let g;do{g=pick(GD.IDIOMS)}while(used.has(g[0])&&used.size<GD.IDIOMS.length);used.add(g[0]);
+    const k=rnd(0,3),c=g[0][k];const pool=[...new Set(GD.IDIOMS.flatMap(x=>[...x[0]]))].filter(x=>x!==c);const opts=shuffle([c,...shuffle(pool).slice(0,3)]);
+    $('iq').innerHTML=`<p class="gstat">第 ${n} / ${N} 题　答对 ${right}</p><p class="idiom">${[...g[0]].map((x,i)=>i===k?'<span class="blank2">？</span>':x).join('')}</p><p class="wq">意思：${g[1]}</p><div class="sopts">${opts.map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div>`;
+    $('it').innerHTML='';let tried=0;
+    $('iq').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.j];tried++;
+      if(o===c){if(tried===1)right++;b.classList.add('right');$('iq').querySelector('.idiom').textContent=g[0];say(g[0]);$('it').innerHTML=teach(`对了！<b>${g[0]}</b>：${g[1]}。<br><button class="go" id="in" style="margin-top:8px">下一题</button>`);$('in').onclick=q;$('iq').querySelectorAll('[data-j]').forEach(x=>x.disabled=true)}
+      else{b.classList.add('wrong');b.disabled=true;$('it').innerHTML=teach('不是这个字，再想想这个成语怎么说。')}})};
+  q();
+}
+/* 6 古诗排排队 */
+function gPoem(){
+  CTX='小游戏：古诗排排队，把打乱的诗句按正确顺序点出来。';
+  const p=pick(GD.POEMS),lines=p[2];let k=0,miss=0;const sh=shuffle(lines.map((t,i)=>i));
+  app.innerHTML=gwrap('古诗排排队',`<p>诗句被打乱了！按<b>正确的顺序</b>一句一句点出来。</p><div class="pane"><h3 class="sec" style="text-align:center">《${p[0]}》<small> ${p[1]}</small></h3><ol class="poemdone" id="pd"></ol><div class="poemopts">${sh.map(i=>`<button data-i="${i}">${lines[i]}</button>`).join('')}</div><div id="pr"></div></div>`);
+  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+    if(i===k){b.disabled=true;b.classList.add('right');$('pd').insertAdjacentHTML('beforeend',`<li>${lines[i]}</li>`);say(lines[i]);k++;
+      if(k===lines.length){P.games.poem=(P.games.poem||0)+1;save();setTimeout(()=>say(lines.join('，')),900);$('pr').innerHTML=`<div class="done fun">排好了！${miss?'点错 '+miss+' 次':'一次都没错！'}<br>已经排好 ${P.games.poem} 首诗<br><button class="go" id="pn" style="margin-top:8px">下一首</button></div>`;$('pn').onclick=gPoem}}
+    else{miss++;b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),500);$('pr').innerHTML=teach(k===0?'想一想，诗的第一句是哪一句？':`“${lines[k-1]}”的下一句是什么？`)}});
+}
+/* 7 分一分 */
+function gSort(){
+  CTX='小游戏：分一分，把东西分到正确的类别里。';
+  app.innerHTML=gwrap('分一分',`<p>选一组题，把每样东西分到正确的类别里。</p><div class="filters">${GD.SORTS.map((s,i)=>`<button data-s="${i}">${s[0]}${P.games['sort'+i]?' ✓':''}</button>`).join('')}</div><div id="sb"></div>`);
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>sortRun(+b.dataset.s));
+}
+function sortRun(si){
+  const [t,cats,items]=GD.SORTS[si],list=shuffle(items);let n=0,right=0;const box=$('sb');
+  const q=()=>{if(n>=list.length){if(right===list.length){P.games['sort'+si]=1;save()}roundEnd(box,`${t}<br>分对 ${right} / ${list.length} 个${right===list.length?'，全对！':''}`,()=>sortRun(si));return}
+    const it=list[n];box.innerHTML=`<div class="pane"><p class="gstat">第 ${n+1} / ${list.length} 个　分对 ${right}</p><p class="sortitem">${it[0]}</p><div class="sopts">${cats.map((c,j)=>`<button data-c="${j}">${c}</button>`).join('')}</div><div id="sf"></div></div>`;
+    box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const j=+b.dataset.c;box.querySelectorAll('[data-c]').forEach(x=>x.disabled=true);
+      if(j===it[1]){right++;b.classList.add('right');say(it[0]+'，'+cats[j])}else{b.classList.add('wrong');box.querySelector(`[data-c="${it[1]}"]`).classList.add('right');$('sf').innerHTML=teach(`“${it[0]}”属于<b>${cats[it[1]]}</b>。`)}
+      n++;setTimeout(q,j===it[1]?700:1800)})};
+  q();
+}
+/* 8 比大小快手 */
+function gCompare(){
+  CTX='小游戏：比大小快手，60 秒内点出更大的数（整数、小数、分数、负数）。';
+  app.innerHTML=gwrap('比大小快手',`<p>两个数，<b>点更大的那个</b>！60 秒能对几题？有小数、分数，还有负数哦。</p><div class="filters"><button data-m="1">简单：整数和小数</button><button data-m="2">挑战：加上分数和负数</button></div><div id="cb"></div>`);
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>cmpRun(+b.dataset.m));
+}
+function cmpRun(m){
+  const box=$('cb');let score=0,end=Date.now()+60000;
+  const num=()=>{const t=m===1?rnd(0,1):rnd(0,3);
+    if(t===0){const v=rnd(1,999);return{v,s:String(v)}}
+    if(t===1){const v=rnd(1,999)/100;return{v,s:String(v)}}
+    if(t===2){const b=rnd(2,9),a=rnd(1,b-1);return{v:a/b,s:`<span class="frac"><span>${a}</span><span>${b}</span></span>`}}
+    const v=-rnd(1,50);return{v,s:'−'+(-v)}};
+  const nq=()=>{let a,b;do{a=num();b=num()}while(Math.abs(a.v-b.v)<1e-9);
+    box.innerHTML=`<div class="pane"><p class="gstat"><span id="ctm">60</span> 秒　得分 <b>${score}</b></p><div class="cmp"><button data-k="0">${a.s}</button><span>和</span><button data-k="1">${b.s}</button></div></div>`;
+    box.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const big=a.v>b.v?0:1;if(+x.dataset.k===big){score++;nq()}else{x.classList.add('wrong');x.disabled=true}})};
+  clearInterval(window.__cm);window.__cm=setInterval(()=>{if(!document.body.contains(box)){clearInterval(window.__cm);return}const t=$('ctm');if(t)t.textContent=Math.max(0,Math.ceil((end-Date.now())/1000));
+    if(Date.now()>=end){clearInterval(window.__cm);const k='cmp'+m,b=P.games[k]||0;if(score>b){P.games[k]=score;save()}roundEnd(box,`时间到！答对 ${score} 题${score>b?'，新纪录！':''}`,()=>cmpRun(m))}},250);
+  nq();
+}
+/* 9 找规律 */
+function gPattern(){
+  CTX='小游戏：找规律，看一串数，找出下一个数。';
+  let n=0,right=0;const N=10;
+  app.innerHTML=gwrap('找规律',`<p>看看这串数是怎么变化的，<b>下一个数</b>是几？一共 ${N} 题。</p><div class="pane" id="pq"></div><div id="pt"></div>`);
+  const make=()=>{const t=rnd(0,5);let s=[],how;
+    if(t===0){const a=rnd(1,20),d=rnd(2,9);for(let i=0;i<6;i++)s.push(a+d*i);how=`每次加 ${d}`}
+    else if(t===1){const a=rnd(60,99),d=rnd(2,8);for(let i=0;i<6;i++)s.push(a-d*i);how=`每次减 ${d}`}
+    else if(t===2){const a=rnd(1,3),r=rnd(2,3);for(let i=0;i<6;i++)s.push(a*r**i);how=`每次乘 ${r}`}
+    else if(t===3){const a=rnd(1,4);for(let i=0;i<6;i++)s.push((a+i)**2);how=`是连续自然数的平方：${a}²、${a+1}²、${a+2}²……`}
+    else if(t===4){let x=rnd(1,3),y=rnd(1,4);s=[x,y];for(let i=2;i<6;i++)s.push(s[i-1]+s[i-2]);how='每个数等于前面两个数的和'}
+    else{const a=rnd(1,10),p=rnd(2,5),q=rnd(1,4);s=[a];for(let i=1;i<6;i++)s.push(s[i-1]+(i%2?p:q));how=`轮流加 ${p} 和加 ${q}`}
+    return{s:s.slice(0,5),ans:s[5],how}};
+  const q=()=>{if(n>=N){const b=P.games.pattern||0;if(right>b){P.games.pattern=right;save()}roundEnd($('pq'),`答对 ${right} / ${N} 题${right>b?'，新纪录！':''}`,gPattern);$('pt').innerHTML='';return}
+    n++;const c=make();const set=new Set([c.ans]);while(set.size<4){const d=c.ans+pick([-3,-2,-1,1,2,3,5,-5]);if(d>0)set.add(d)}const opts=shuffle([...set]);
+    $('pq').innerHTML=`<p class="gstat">第 ${n} / ${N} 题　答对 ${right}</p><p class="mq">${c.s.join('，')}，<span class="blank2">？</span></p><div class="sopts">${opts.map(o=>`<button data-v="${o}">${o}</button>`).join('')}</div>`;$('pt').innerHTML='';let tried=0;
+    $('pq').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{tried++;if(+b.dataset.v===c.ans){if(tried===1)right++;b.classList.add('right');$('pq').querySelectorAll('[data-v]').forEach(x=>x.disabled=true);$('pt').innerHTML=teach(`对了！规律是：${c.how}。<br><button class="go" id="pn2" style="margin-top:8px">下一题</button>`);$('pn2').onclick=q}
+      else{b.classList.add('wrong');b.disabled=true;$('pt').innerHTML=teach('再看看：相邻两个数差多少？或者是不是乘了什么？')}})};
+  q();
+}
 const GAMES={
   match:{t:'翻牌配对',d:'把词语和拼音配成对，考考记忆力',c:'var(--red)',run:gMatch,best:()=>P.games.match?'最少 '+P.games.match+' 步':''},
   speed:{t:'60 秒口算',d:'限时抢答，看你能答对几道',c:'var(--math)',run:gSpeed,best:()=>{const v=Object.keys(P.games).filter(k=>k.startsWith('speed')).map(k=>P.games[k]);return v.length?'最高 '+Math.max(...v)+' 题':''}},
   build:{t:'偏旁拼字',d:'一个部件加上不同偏旁，变出新字',c:'var(--phy)',run:gBuild,best:()=>''},
   rain:{t:'字母雨',d:'字母掉下来，快按键打掉它',c:'#0f9b8e',run:gRain,best:()=>{const v=['rainhome','rainall'].map(k=>P.games[k]||0);return Math.max(...v)?'最高 '+Math.max(...v)+' 分':''}},
   bubble:{t:'拼音泡泡',d:'打出拼音，戳破词语泡泡',c:'#0f9b8e',run:gBubble,best:()=>P.games.bubble?'最高 '+P.games.bubble+' 个':''},
+  idiom:{t:'成语填空',d:'四字成语缺一个字，选出来',c:'var(--red)',run:gIdiom,best:()=>P.games.idiom?'最多答对 '+P.games.idiom+' 题':''},
+  poem:{t:'古诗排排队',d:'把打乱的诗句排回正确顺序',c:'var(--red)',run:gPoem,best:()=>P.games.poem?'已排好 '+P.games.poem+' 首':''},
+  sort:{t:'分一分',d:'导体还是绝缘体？物理还是化学变化？',c:'var(--chem)',run:gSort,best:()=>{const v=Object.keys(P.games).filter(k=>/^sort\d/.test(k)).length;return v?'全对 '+v+' 组':''}},
+  cmp:{t:'比大小快手',d:'60 秒点出更大的数，有分数和负数',c:'var(--math)',run:gCompare,best:()=>{const v=[P.games.cmp1||0,P.games.cmp2||0];return Math.max(...v)?'最高 '+Math.max(...v)+' 题':''}},
+  pattern:{t:'找规律',d:'一串数，下一个是几？',c:'var(--math)',run:gPattern,best:()=>P.games.pattern?'最多答对 '+P.games.pattern+' 题':''},
   t24:{t:'24 点',d:'四个数字算出 24，锻炼数学脑',c:'#1f9d55',run:g24,best:()=>P.games.t24?'已解出 '+P.games.t24+' 组':''}
 };
 
