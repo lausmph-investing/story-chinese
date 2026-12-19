@@ -1,3 +1,5 @@
+import { DurableObject } from 'cloudflare:workers';
+
 // 故事里的语文课：静态网页 + AI 老师接口（/api/ask，转发到 DeepSeek）
 // 需要在 Cloudflare 后台设置 Secret：DEEPSEEK_API_KEY（必填）、FAMILY_CODE（家庭口令，建议设置）
 
@@ -60,10 +62,75 @@ async function ask(request, env) {
   return reply ? json({ reply }) : json({ error: 'empty' }, 502);
 }
 
+// ---------- 账号和进度（Durable Object，SQLite 存储） ----------
+const enc = new TextEncoder();
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+async function hashPw(pw, salt) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(salt), iterations: 100000, hash: 'SHA-256' }, key, 256));
+}
+const okName = n => typeof n === 'string' && n.trim().length >= 1 && n.trim().length <= 20;
+const okPw = p => typeof p === 'string' && p.length >= 4 && p.length <= 64;
+
+export class Store extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY, salt TEXT, hash TEXT, data TEXT, updated INTEGER)`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS tokens(token TEXT PRIMARY KEY, name TEXT, created INTEGER)`);
+  }
+  user(name) { return this.sql.exec('SELECT * FROM users WHERE name=?', name).toArray()[0]; }
+  byToken(t) { const r = this.sql.exec('SELECT name FROM tokens WHERE token=?', String(t || '')).toArray()[0]; return r && r.name; }
+  newToken(name) { const t = hex(crypto.getRandomValues(new Uint8Array(24))); this.sql.exec('INSERT INTO tokens VALUES(?,?,?)', t, name, Date.now()); return t; }
+  async register(name, pw) {
+    name = name.trim();
+    if (this.user(name)) return { error: 'name_taken' };
+    const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+    this.sql.exec('INSERT INTO users VALUES(?,?,?,?,?)', name, salt, await hashPw(pw, salt), '{}', Date.now());
+    return { token: this.newToken(name), name, data: {} };
+  }
+  async login(name, pw) {
+    name = name.trim();
+    const u = this.user(name);
+    if (!u || (await hashPw(pw, u.salt)) !== u.hash) return { error: 'bad_login' };
+    return { token: this.newToken(name), name, data: JSON.parse(u.data || '{}') };
+  }
+  load(token) { const n = this.byToken(token); if (!n) return { error: 'bad_token' }; return { name: n, data: JSON.parse(this.user(n).data || '{}') }; }
+  saveData(token, data) {
+    const n = this.byToken(token); if (!n) return { error: 'bad_token' };
+    const s = JSON.stringify(data || {}); if (s.length > 400000) return { error: 'too_big' };
+    this.sql.exec('UPDATE users SET data=?, updated=? WHERE name=?', s, Date.now(), n);
+    return { ok: true };
+  }
+  logout(token) { this.sql.exec('DELETE FROM tokens WHERE token=?', String(token || '')); return { ok: true }; }
+}
+
+async function account(request, env, action) {
+  if (request.method !== 'POST') return json({ error: 'method' }, 405);
+  if (!env.STORE) return json({ error: 'not_configured' }, 503);
+  let b; try { b = await request.json(); } catch { return json({ error: 'bad_json' }, 400); }
+  const db = env.STORE.get(env.STORE.idFromName('main'));
+  if (action === 'register' || action === 'login') {
+    if (env.LIMITER) { const { success } = await env.LIMITER.limit({ key: 'login' }); if (!success) return json({ error: 'too_fast' }, 429); }
+    if (!okName(b.name) || !okPw(b.password)) return json({ error: 'bad_input' }, 400);
+    if (action === 'register') {
+      if (env.FAMILY_CODE && String(b.code || '') !== env.FAMILY_CODE) return json({ error: 'bad_code' }, 401);
+      const r = await db.register(b.name, b.password); return json(r, r.error ? 409 : 200);
+    }
+    const r = await db.login(b.name, b.password); return json(r, r.error ? 401 : 200);
+  }
+  if (action === 'load') { const r = await db.load(b.token); return json(r, r.error ? 401 : 200); }
+  if (action === 'save') { const r = await db.saveData(b.token, b.data); return json(r, r.error ? 400 : 200); }
+  if (action === 'logout') return json(await db.logout(b.token));
+  return json({ error: 'not_found' }, 404);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/api/ask') return ask(request, env);
+    const m = url.pathname.match(/^\/api\/(register|login|load|save|logout)$/);
+    if (m) return account(request, env, m[1]);
     return env.ASSETS.fetch(request);
   },
 };

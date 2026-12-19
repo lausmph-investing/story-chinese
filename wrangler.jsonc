@@ -10,5 +10,8 @@
   "vars": { "DEEPSEEK_MODEL": "deepseek-flash" },
   // 保留在 Cloudflare 后台添加的变量，推送部署时不清掉
   "keep_vars": true,
+  // 账号和学习进度存在这里（不用在后台手动建数据库）
+  "durable_objects": { "bindings": [ { "name": "STORE", "class_name": "Store" } ] },
+  "migrations": [ { "tag": "v1", "new_sqlite_classes": [ "Store" ] } ],
   "observability": { "enabled": true }
 }

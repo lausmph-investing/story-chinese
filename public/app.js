@@ -35,14 +35,24 @@ const teach=(html,id='')=>`<div class="teacher"${id?` id="${id}"`:''}>${TEACHER}
 const KEY='ywkx-v2';
 let P={st:{},ls:{},done:{},math:{r:0,t:0},words:{r:0,t:0}};
 try{Object.assign(P,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-P.ls=P.ls||{};P.done=P.done||{};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+P.ls=P.ls||{};P.done=P.done||{};P.ex=P.ex||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}window.__sync&&window.__sync()};
 const starsOf=s=>{const a=P.st[s.id]||{};return s.qs.filter((q,i)=>a[i]&&a[i].first===q[2]).length};
 const totalQ=S.reduce((n,s)=>n+s.qs.length,0);
 const total=()=>S.reduce((n,s)=>n+starsOf(s),0);
 
 /* ---------- 朗读 ---------- */
-function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+/* 只用普通话：选 zh-CN（其次 zh-TW）语音，排除粤语 */
+let VOICE=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices();if(!vs.length)return;
+  const yue=v=>/HK|yue|Cantonese|粤|粵|廣東|广东|Sin-?ji|Aasing|Hiu|Wan ?Lung/i.test(v.lang+' '+v.name);
+  const zh=vs.filter(v=>/^(zh|cmn)/i.test(v.lang.replace('_','-'))&&!yue(v));
+  const score=v=>(/zh-CN|cmn-Hans|zh-Hans/i.test(v.lang.replace('_','-'))?10:0)+(/普通话|Mandarin|Xiaoxiao|Yunxi|Xiaoyi|Tingting|Ting-Ting|Huihui|Yaoyao|Kangkang|Lili|Meijia|Google/i.test(v.name)?3:0)+(v.localService?1:0);
+  zh.sort((a,b)=>score(b)-score(a));VOICE=zh[0]||null}catch(e){}}
+try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
+/* iPhone/iPad 需要先点一下才能朗读：第一次点击时“解锁”语音 */
+addEventListener('pointerdown',function un(){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}removeEventListener('pointerdown',un,true)},true);
+function say(t){try{const u=new SpeechSynthesisUtterance(t);if(!VOICE)pickVoice();if(VOICE){u.voice=VOICE;u.lang=VOICE.lang}else u.lang='zh-CN';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
 const plain=t=>t.replace(/<[^>]+>/g,'').replace(/[\[\]]/g,'');
 
@@ -236,6 +246,7 @@ function lesson(l){
   $('nextStep').onclick=()=>{if(cur<steps.length){cur++;draw();speak()}else{$('after').scrollIntoView({behavior:'smooth'})}};
   $('again').onclick=speak;$('stop').onclick=hush;
   draw();lquiz(l);scrollTo(0,0);
+  speak();
 }
 function lquiz(l){
   const a=P.ls[l.id]||(P.ls[l.id]={});
@@ -348,6 +359,53 @@ const MIC='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" st
   rec.onend=()=>{on=false;mb.classList.remove('on');mb.innerHTML=MIC+' 说话';const q=$('askQ').value.trim();if(q){$('askQ').value='';send(q)}};
   try{rec.start();on=true;mb.classList.add('on');mb.textContent='在听…再按停止';$('askQ').value=''}catch(e){on=false}
  };}
+
+/* ---------- 登录和进度同步 ---------- */
+const AK=KEY+'-acct';
+let ACC=null;try{ACC=JSON.parse(localStorage.getItem(AK)||'null')}catch(e){}
+function mergeP(a,b){ // 合并两份进度：数字取大，对象逐项合并
+  if(typeof a==='number'&&typeof b==='number')return Math.max(a,b);
+  if(a&&b&&typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)){const o={...a};for(const k in b)o[k]=k in a?mergeP(a[k],b[k]):b[k];return o}
+  return a===undefined?b:a;
+}
+const api=(path,body)=>fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json()).catch(()=>({error:'offline'}));
+let syncT=null;
+window.__sync=()=>{if(!ACC)return;clearTimeout(syncT);syncT=setTimeout(async()=>{const r=await api('save',{token:ACC.token,data:P});if(r.error==='bad_token'){ACC=null;try{localStorage.removeItem(AK)}catch(e){}drawAcct()}},1500)};
+function applyRemote(d){P=mergeP(P,d||{});P.st=P.st||{};P.ls=P.ls||{};P.done=P.done||{};P.ex=P.ex||{};P.math=P.math||{r:0,t:0};P.words=P.words||{r:0,t:0};try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}window.__sync();route()}
+document.querySelector('.bar nav').insertAdjacentHTML('afterbegin','<button id="acctBtn"></button>');
+document.body.insertAdjacentHTML('beforeend',`<div id="acctBox" class="modal" hidden><div class="pane mbox" role="dialog" aria-label="登录">
+<h3 class="sec" id="acctTitle">登录</h3><div id="acctBody"></div></div></div>`);
+function drawAcct(){$('acctBtn').textContent=ACC?ACC.name+' ✓':'登录';$('acctBtn').title=ACC?'已登录，进度会自动保存':'登录后，换设备进度也不会丢'}
+const ERRA={name_taken:'这个名字已经有人用了，换一个吧。',bad_login:'名字或密码不对，再试一次。',bad_code:'家庭口令不对。',bad_input:'名字要填，密码至少 4 位。',too_fast:'试得太快啦，休息一分钟再来。',not_configured:'登录功能还在准备中，请稍后再试。',offline:'现在连不上网络，请检查网络后再试。'};
+function acctForm(mode){
+  const box=$('acctBody');
+  if(ACC){$('acctTitle').textContent='我的账号';box.innerHTML=`<p>你好，<b>${esc(ACC.name)}</b>！你的学习进度会自动保存。换一台电脑或平板，用同样的名字和密码登录，就能接着学。</p><div class="row"><button class="alt" id="aOut">退出登录</button><button class="go" id="aClose">好的</button></div>`;
+    $('aClose').onclick=()=>$('acctBox').hidden=true;
+    $('aOut').onclick=async()=>{await api('logout',{token:ACC.token});ACC=null;try{localStorage.removeItem(AK)}catch(e){}drawAcct();$('acctBox').hidden=true};return}
+  const reg=mode==='reg';
+  $('acctTitle').textContent=reg?'第一次用：注册':'登录';
+  box.innerHTML=`<form id="aF" class="aform"><label>名字<input id="aName" maxlength="20" autocomplete="username"></label>
+  <label>密码（至少 4 位）<input id="aPw" type="password" maxlength="64" autocomplete="${reg?'new-password':'current-password'}"></label>
+  ${reg?'<label>家庭口令（问爸爸妈妈）<input id="aCode" autocomplete="off"></label>':''}
+  <p id="aMsg" class="fb no"></p>
+  <div class="row"><button class="go">${reg?'注册并登录':'登录'}</button><button type="button" class="alt" id="aX">取消</button></div>
+  <p class="note" style="margin-top:6px">${reg?'已经有账号了？<a href="#" id="aSw">去登录</a>':'第一次用？<a href="#" id="aSw">先注册一个账号</a>'}</p></form>`;
+  $('aX').onclick=()=>$('acctBox').hidden=true;
+  $('aSw').onclick=e=>{e.preventDefault();acctForm(reg?'login':'reg')};
+  $('aName').focus();
+  $('aF').onsubmit=async e=>{e.preventDefault();
+    const body={name:$('aName').value.trim(),password:$('aPw').value};if(reg)body.code=$('aCode').value.trim();
+    $('aMsg').textContent='请稍等……';
+    const r=await api(reg?'register':'login',body);
+    if(r.error){$('aMsg').textContent=ERRA[r.error]||'出了点问题，请再试一次。';return}
+    ACC={name:r.name,token:r.token};try{localStorage.setItem(AK,JSON.stringify(ACC))}catch(e){}
+    if(reg&&body.code&&!fam){fam=body.code;try{localStorage.setItem(KEY+'-code',fam)}catch(e){}}
+    drawAcct();applyRemote(r.data);acctForm()};
+}
+$('acctBtn').onclick=()=>{$('acctBox').hidden=false;acctForm('login')};
+$('acctBox').onclick=e=>{if(e.target.id==='acctBox')$('acctBox').hidden=true};
+drawAcct();
+if(ACC)api('load',{token:ACC.token}).then(r=>{if(r.error==='bad_token'){ACC=null;try{localStorage.removeItem(AK)}catch(e){}drawAcct()}else if(!r.error)applyRemote(r.data)});
 
 /* ---------- 路由 ---------- */
 function route(){hush();const h=location.hash.slice(1);const s=S.find(x=>x.id===h);
