@@ -54,7 +54,7 @@ try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catc
 addEventListener('pointerdown',function un(){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}removeEventListener('pointerdown',un,true)},true);
 function say(t){try{const u=new SpeechSynthesisUtterance(t);if(!VOICE)pickVoice();if(VOICE){u.voice=VOICE;u.lang=VOICE.lang}else u.lang='zh-CN';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
-const plain=t=>t.replace(/<[^>]+>/g,'').replace(/[\[\]]/g,'');
+const plain=t=>t.replace(/<[^>]+>/g,'').replace(/[\[\]]/g,'').replace(/&gt;/g,'大于').replace(/&lt;/g,'小于').replace(/&amp;/g,'和');
 
 const app=$('app');
 let filter='全部';
@@ -236,6 +236,8 @@ function drawW(){
 
 /* ---------- 学习资料（分级课程） ---------- */
 const LS=window.LESSONS||[];
+// 选项顺序打乱，避免答案总在同一个位置
+LS.forEach(l=>l.qs=l.qs.map(q=>{const o=shuffle(q[1].map((x,i)=>i));return [q[0],o.map(i=>q[1][i]),o.indexOf(q[2]),q[3]]}));
 const LVN=['','小种子','小嫩芽','小树苗','小树','大树','森林','小山','高山','星空'];
 const SUBC={'语文':'var(--red)','数学':'var(--math)','科学':'var(--chem)'};
 
