@@ -140,6 +140,7 @@ const GEN={
   const a=rnd(2,9);return{q:`一个正方形花坛，每条边长 ${a} 米，它的周长是多少米？`,ans:[a*4],how:`正方形有 4 条一样长的边，周长 = 边长 × 4：${a} × 4 = ${a*4}（米）。`}}
 };
 const r1=x=>Math.round(x*100)/100;
+const ansTxt=c=>c.labels?c.labels.map((l,k)=>l+' '+c.ans[k]).join('，'):String(c.ans[0]);
 Object.assign(GEN,{
 '三位数乘一位数':()=>{const a=rnd(102,489),b=rnd(2,9);return{q:`${a} × ${b} = ?`,ans:[a*b],how:`竖式从个位乘起：${a%10} × ${b} = ${a%10*b}，满几十就向前一位进几；再乘十位、百位。结果是 ${a*b}。可以估一估：${a} 接近 ${Math.round(a/100)*100}，${Math.round(a/100)*100} × ${b} = ${Math.round(a/100)*100*b}，答案应该在它附近。`}},
 '小数加减':()=>{const a=rnd(11,99)/10,b=rnd(11,99)/10;if(Math.random()<.5)return{q:`${a} + ${b} = ?`,ans:[r1(a+b)],how:`小数点对齐，从最低位算起：${a} + ${b} = ${r1(a+b)}。`};const x=Math.max(a,b),y=Math.min(a,b);return{q:`${x} − ${y} = ?`,ans:[r1(x-y)],how:`小数点对齐，从最低位算起，不够减就退位：${x} − ${y} = ${r1(x-y)}。`}},
@@ -149,6 +150,17 @@ Object.assign(GEN,{
 '圆的周长':()=>{const r=rnd(1,10);return{q:`半径 ${r} 厘米的圆，周长是多少厘米？（π 取 3.14）`,ans:[r1(6.28*r)],how:`C = 2πr = 2 × 3.14 × ${r} = ${r1(6.28*r)}（厘米）。`}},
 '圆的面积':()=>{const r=rnd(1,10);return{q:`半径 ${r} 米的圆，面积是多少平方米？（π 取 3.14）`,ans:[r1(3.14*r*r)],how:`S = πr² = 3.14 × ${r} × ${r} = ${r1(3.14*r*r)}（平方米）。`}}
 });
+const sg=n=>n<0?`(${n})`:String(n);
+Object.assign(GEN,{
+'有理数运算':()=>{const a=rnd(-20,20),b=rnd(-20,20),k=rnd(0,2);if(k===0)return{q:`${a} + ${sg(b)} = ?`,ans:[a+b],neg:1,how:`${b<0?`加上一个负数，等于减去它的绝对值：${a} + ${sg(b)} = ${a} − ${-b}`:`${a} + ${b}`} = ${a+b}。同号相加取相同符号，异号相加用大的绝对值减小的，取绝对值大的那个数的符号。`};if(k===1)return{q:`${a} − ${sg(b)} = ?`,ans:[a-b],neg:1,how:`减去一个数，等于加上它的相反数：${a} − ${sg(b)} = ${a} + ${sg(-b)} = ${a-b}。`};const x=rnd(-9,9),y=rnd(-9,9);return{q:`${sg(x)} × ${sg(y)} = ?`,ans:[x*y],neg:1,how:`先算绝对值：${Math.abs(x)} × ${Math.abs(y)} = ${Math.abs(x*y)}。再定符号：同号得正，异号得负。所以等于 ${x*y}。`}},
+'一元一次方程':()=>{const x=rnd(-10,12),a=pick([2,3,4,5,-2,-3]),b=rnd(-15,15),c=a*x+b;return{q:`${a}x ${b<0?'−':'+'} ${Math.abs(b)} = ${c}，x = ?`,ans:[x],neg:1,how:`移项：把 ${b<0?'−':'+'}${Math.abs(b)} 移到右边要变号，${a}x = ${c} ${b<0?'+':'−'} ${Math.abs(b)} = ${c-b}。系数化为 1：两边同时除以 ${a}，x = ${x}。`}},
+'乘方和平方根':()=>{const n=rnd(2,20);if(Math.random()<.5)return{q:`${n}² = ?`,ans:[n*n],how:`${n}² 表示 ${n} × ${n} = ${n*n}。`};return{q:`√${n*n} = ?`,ans:[n],how:`想：哪个正数的平方等于 ${n*n}？${n} × ${n} = ${n*n}，所以 √${n*n} = ${n}。`}},
+'勾股定理':()=>{const [a,b,c]=pick([[3,4,5],[6,8,10],[5,12,13],[9,12,15],[8,15,17],[12,16,20],[7,24,25]]);if(Math.random()<.5)return{q:`直角三角形两条直角边是 ${a} 和 ${b}，斜边是多少？`,ans:[c],how:`勾股定理：斜边² = ${a}² + ${b}² = ${a*a} + ${b*b} = ${c*c}，所以斜边 = √${c*c} = ${c}。`};return{q:`直角三角形斜边是 ${c}，一条直角边是 ${a}，另一条直角边是多少？`,ans:[b],how:`另一条直角边² = ${c}² − ${a}² = ${c*c} − ${a*a} = ${b*b}，所以它等于 √${b*b} = ${b}。`}},
+'一次函数':()=>{const k=pick([-3,-2,2,3,4]),b=rnd(-6,6),x=rnd(-5,6);return{q:`一次函数 y = ${k}x ${b<0?'−':'+'} ${Math.abs(b)}，当 x = ${x} 时，y = ?`,ans:[k*x+b],neg:1,how:`把 x = ${x} 代进去：y = ${k} × ${sg(x)} ${b<0?'−':'+'} ${Math.abs(b)} = ${k*x} ${b<0?'−':'+'} ${Math.abs(b)} = ${k*x+b}。`}},
+'一元二次方程':()=>{let p=rnd(-6,6),q=rnd(-6,6);if(p===q)q=p+rnd(1,4);const lo=Math.min(p,q),hi=Math.max(p,q),B=-(p+q),C=p*q;const t=(v,x)=>v===0?'':` ${v<0?'−':'+'} ${Math.abs(v)===1&&x?'':Math.abs(v)}${x}`;const f=v=>v===0?'x':`(x${t(-v,'')})`;return{q:`解方程 x²${t(B,'x')}${t(C,'')} = 0`,ans:[lo,hi],labels:['较小的根','较大的根'],neg:1,how:`因式分解：找两个数，它们的乘积是 ${C}，和是 ${B}，这两个数是 ${-lo} 和 ${-hi}。方程化成 ${f(lo)}${f(hi)} = 0，所以 x = ${lo} 或 x = ${hi}。`}}
+});
+const mn=t=>t.replace(/(^|[^\w])-(\d)/g,'$1−$2');
+for(const k in GEN){const f=GEN[k];GEN[k]=()=>{const c=f();c.q=mn(c.q);c.how=mn(c.how);return c}}
 const LV=Object.keys(GEN);
 let M={lv:LV[0],cur:null,tries:0,streak:0,L:1};
 
@@ -165,18 +177,18 @@ function math(lv){
 function newM(){M.cur=GEN[M.lv]();M.tries=0;drawM();$('mt').innerHTML=teach(M.streak>=3?`连对 ${M.streak} 题，真厉害！继续加油！`:'算好了把答案填进去，按“检查”。不会也没关系，答错了我来讲。')}
 function drawM(){
   const c=M.cur,lab=c.labels||['答案'];
-  CTX=`口算练习（${M.lv}），当前题目：${c.q}。正确答案：${c.ans.join('，余数 ')}（不要直接告诉她答案，先引导）。解题思路：${plain(c.how)}`;
-  $('mq').innerHTML=`<p class="mq">${c.q}</p><form id="mf" class="mform">${lab.map((l,i)=>`<label>${l}<input id="ma${i}" inputmode="decimal" autocomplete="off"></label>`).join('')}<button class="go">检查</button><button type="button" class="alt" id="skip">换一题</button></form><div id="mr"></div>`;
+  CTX=`口算练习（${M.lv}），当前题目：${c.q}。正确答案：${ansTxt(c)}（不要直接告诉她答案，先引导）。解题思路：${plain(c.how)}`;
+  $('mq').innerHTML=`<p class="mq">${c.q}</p><form id="mf" class="mform">${lab.map((l,i)=>`<label>${l}<input id="ma${i}" inputmode="${c.neg?'text':'decimal'}" autocomplete="off"></label>`).join('')}<button class="go">检查</button><button type="button" class="alt" id="skip">换一题</button></form><div id="mr"></div>`;
   $('ma0').focus({preventScroll:true});
   $('skip').onclick=newM;
   $('mf').onsubmit=e=>{e.preventDefault();
-    const v=c.ans.map((_,i)=>parseFloat($('ma'+i).value));
+    const v=c.ans.map((_,i)=>parseFloat($('ma'+i).value.replace(/[−—－]/g,'-')));
     if(v.some(isNaN))return;
     const ok=v.every((x,i)=>Math.abs(x-c.ans[i])<1e-6);
     if(M.tries===0){P.math.t++;if(ok)P.math.r++;save()}
     M.tries++;
     if(ok){M.streak++;say('答对了');$('mr').innerHTML=`<div class="fb ok">答对了！</div><button class="go" id="nx">下一题</button>`;$('nx').onclick=newM;$('nx').focus();$('mt').innerHTML=teach(c.how)}
-    else{M.streak=0;$('mt').innerHTML=teach((M.tries>1?`正确答案是 ${c.labels?c.ans.join('，余数 '):c.ans[0]}。`:'不对哦，看看我怎么想的，再试一次：')+'<br>'+c.how);$('mr').innerHTML=`<div class="fb no">再试一次${M.tries>1?'，或者换一题':''}。</div>`}
+    else{M.streak=0;$('mt').innerHTML=teach((M.tries>1?`正确答案是 ${ansTxt(c)}。`:'不对哦，看看我怎么想的，再试一次：')+'<br>'+c.how);$('mr').innerHTML=`<div class="fb no">再试一次${M.tries>1?'，或者换一题':''}。</div>`}
   };
 }
 
@@ -226,7 +238,7 @@ const SUBC={'语文':'var(--red)','数学':'var(--math)','科学':'var(--chem)'}
 
 function lesson(l){
   const all=path(),k=all.indexOf(l),nx=all[k+1],sameLv=nx&&nx.lv===l.lv;
-  const steps=(window.TALK&&TALK[l.id])||[l.intro,...l.pts];
+  const steps=(window.TALK&&TALK[l.id])||l.talk||[l.intro,...l.pts];
   CTX=`第${l.lv}级 ${l.sub}课「${l.t}」：${plain(steps.join(' '))} 例子：${l.ex.map(e=>e[0]+'：'+e[1]).join('；')} 小检查：${l.qs.map((q,i)=>(i+1)+'. '+q[0]+' 选项：'+q[1].join('/')+'（答案：'+q[1][q[2]]+'，先引导别直接说）').join('；')}`;
   const seen=P.done[l.id]?steps.length:1;
   app.innerHTML=`<main class="wrap" style="--c:${SUBC[l.sub]}"><p class="crumb"><a href="#lv-${l.lv}">目录</a> › 第${l.lv}级 · ${LVN[l.lv]} › 第 ${order(l.lv).indexOf(l)+1} 课</p>
@@ -263,7 +275,7 @@ function lquiz(l){
 }
 
 /* ---------- 考试卷 ---------- */
-const EXG={1:['20以内加减'],2:['100以内加减','乘法口诀'],3:['除法','有余数的除法','三位数乘一位数','认钟表','应用题'],4:['三位数乘一位数','小数加减','有余数的除法','应用题'],5:['小数乘法','解方程','小数加减','应用题'],6:['百分数','圆的周长','圆的面积','解方程']};
+const EXG={7:['有理数运算','一元一次方程','乘方和平方根'],8:['勾股定理','一次函数','乘方和平方根','一元一次方程'],9:['一元二次方程','一次函数','勾股定理'],1:['20以内加减'],2:['100以内加减','乘法口诀'],3:['除法','有余数的除法','三位数乘一位数','认钟表','应用题'],4:['三位数乘一位数','小数加减','有余数的除法','应用题'],5:['小数乘法','解方程','小数加减','应用题'],6:['百分数','圆的周长','圆的面积','解方程']};
 const EXS=['语文','数学','科学'];
 P.ex=P.ex||{};
 let E=null;
@@ -272,22 +284,22 @@ function makePaper(lv,sb){
   const lq=LS.filter(l=>l.lv===lv&&l.sub===sb).flatMap(l=>l.qs.map(q=>({type:'mc',q:q[0],opts:q[1],ans:q[2],how:q[3],from:l})));
   qs.push(...shuffle(lq));
   if(sb==='语文'){for(let k=0;k<8;k++){let c;for(let t=0;t<6&&!(c&&c.ans>=0&&c.opts.length===3);t++)c=pick(WGEN)();qs.push({type:'mc',q:c.q,opts:c.opts,ans:c.ans,how:c.how})}}
-  if(sb==='数学'){const g=EXG[lv];for(let k=0;k<8;k++){const c=GEN[g[k%g.length]]();qs.push({type:'fill',q:c.q,ans:c.ans,labels:c.labels||['答案'],how:c.how})}}
+  if(sb==='数学'){const g=EXG[lv];for(let k=0;k<8;k++){const c=GEN[g[k%g.length]]();qs.push({type:'fill',q:c.q,ans:c.ans,labels:c.labels||['答案'],how:c.how,neg:c.neg})}}
   if(sb==='科学'){const sq=S.filter(s=>s.sub!=='数学').flatMap(s=>s.qs.map(q=>({type:'mc',q:q[0],opts:q[1],ans:q[2],how:q[3],story:s})));qs.push(...shuffle(sq).slice(0,4))}
   return qs;
 }
 function exam(lv,sb){
   if(!E||E.lv!==lv||E.sb!==sb||E.done&&E.fresh)E={lv,sb,qs:makePaper(lv,sb),a:{},t0:Date.now(),done:false};
   E.fresh=false;
-  CTX=`第${lv}级${sb}考试卷。${E.done?'已经交卷，可以讲解错题。题目：'+E.qs.map((q,i)=>(i+1)+'. '+plain(q.q)+' 正确答案：'+(q.type==='mc'?q.opts[q.ans]:q.ans.join('，余数 '))).join('；'):'正在考试中：请不要告诉她任何题目的答案，只鼓励她认真思考、交卷后再讲解。'}`;
+  CTX=`第${lv}级${sb}考试卷。${E.done?'已经交卷，可以讲解错题。题目：'+E.qs.map((q,i)=>(i+1)+'. '+plain(q.q)+' 正确答案：'+(q.type==='mc'?q.opts[q.ans]:ansTxt(q))).join('；'):'正在考试中：请不要告诉她任何题目的答案，只鼓励她认真思考、交卷后再讲解。'}`;
   const n=E.qs.length,per=100/n;
   const body=E.qs.map((q,i)=>{
     const st=E.a[i];
     let inner;
     if(q.type==='mc')inner=`<div class="opts">${q.opts.map((o,j)=>{let c='';if(E.done){if(j===q.ans)c='right';else if(st===j)c='wrong'}else if(st===j)c='picked';return `<button data-i="${i}" data-o="${j}" class="${c}" ${E.done?'disabled':''}>${'ABCD'[j]}. ${o}</button>`}).join('')}</div>`;
-    else inner=`<div class="mform">${q.labels.map((l,k)=>`<label>${l}<input data-i="${i}" data-k="${k}" inputmode="decimal" autocomplete="off" value="${st&&st[k]!=null?esc(String(st[k])):''}" ${E.done?'disabled':''}></label>`).join('')}</div>`;
+    else inner=`<div class="mform">${q.labels.map((l,k)=>`<label>${l}<input data-i="${i}" data-k="${k}" inputmode="${q.neg?'text':'decimal'}" autocomplete="off" value="${st&&st[k]!=null?esc(String(st[k])):''}" ${E.done?'disabled':''}></label>`).join('')}</div>`;
     const ok=E.done&&right(q,st);
-    const res=E.done?(ok?`<div class="fb ok">✓ 答对了</div>`:teach(`正确答案：${q.type==='mc'?q.opts[q.ans]:q.ans.join('，余数 ')}。${q.how}${q.from?`<br><a href="#l-${q.from.id}">复习：${q.from.t}</a>`:''}${q.story?`<br><a href="#${q.story.id}">复习故事：${q.story.title}</a>`:''}`)):'';
+    const res=E.done?(ok?`<div class="fb ok">✓ 答对了</div>`:teach(`正确答案：${q.type==='mc'?q.opts[q.ans]:ansTxt(q)}。${q.how}${q.from?`<br><a href="#l-${q.from.id}">复习：${q.from.t}</a>`:''}${q.story?`<br><a href="#${q.story.id}">复习故事：${q.story.title}</a>`:''}`)):'';
     return `<li class="q exq${E.done?(ok?' good':' bad'):''}"><p>${q.q}</p>${inner}${res}</li>`;
   }).join('');
   let head;
@@ -313,7 +325,7 @@ function exam(lv,sb){
   };
   clearInterval(window.__clk);window.__clk=setInterval(()=>{const c=$('clock');if(!c||E.done){clearInterval(window.__clk);return}const s=Math.floor((Date.now()-E.t0)/1000);c.textContent=`用时 ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},1000);
 }
-function right(q,st){if(st==null)return false;if(q.type==='mc')return st===q.ans;return q.ans.every((v,k)=>Math.abs(parseFloat(st[k])-v)<1e-6)}
+function right(q,st){if(st==null)return false;if(q.type==='mc')return st===q.ans;return q.ans.every((v,k)=>Math.abs(parseFloat(String(st[k]).replace(/[−—－]/g,'-'))-v)<1e-6)}
 
 /* ---------- 小游戏 ---------- */
 P.games=P.games||{};
@@ -350,7 +362,7 @@ function speedRun(lv){
   let score=0,end=Date.now()+60000,cur;
   const box=$('sp');
   const nextQ=()=>{let c;for(let k=0;k<20;k++){c=GEN[pick(EXG[lv])]();if(c.ans.length===1&&!/几点|小时/.test(c.q))break}
-    const a=c.ans[0],set=new Set([a]);while(set.size<4){const d=a+pick([-10,-2,-1,1,2,10,Math.round(a*.1)||3]);if(d>=0&&d!==a)set.add(Math.round(d*100)/100)}
+    const a=c.ans[0],set=new Set([a]);while(set.size<4){const d=a+pick([-10,-2,-1,1,2,10,Math.round(a*.1)||3]);if((d>=0||a<0)&&d!==a)set.add(Math.round(d*100)/100)}
     cur={c,a,opts:shuffle([...set])};
     box.innerHTML=`<div class="pane"><p class="gstat"><span id="tm">60</span> 秒　得分：<b>${score}</b></p><p class="mq">${c.q}</p><div class="sopts">${cur.opts.map(o=>`<button data-v="${o}">${o}</button>`).join('')}</div></div>`;
     box.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(Math.abs(+b.dataset.v-cur.a)<1e-6){score++;nextQ()}else{b.classList.add('wrong');b.disabled=true}});
