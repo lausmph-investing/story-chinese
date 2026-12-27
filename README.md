@@ -3,7 +3,16 @@
 通过数学、物理、化学小故事学习中文的网站，部署在 Cloudflare Workers。
 
 - `public/`：网页（index.html、data.js 故事数据、app.js）
+  - `c1.js`…`c9.js`：每级课程（讲解 talk、要点 pts、例子 ex、小检查 qs）
+  - `g1y.js`、`g1mk.js`、`g2y.js`、`g2mk.js`：补充教学内容 `window.GUIDE[课id]`
+    - `more` 补充例子，`walk` 跟我一起做（分步例题），`try` 你来试试（提示＋答案，不打分），`life` 生活里找一找
+    - 目前已覆盖第 1–2 级；其他级别没有 GUIDE 时，页面自动只显示原有内容
 - `src/index.js`：Worker，提供网页和 AI 老师接口 `/api/ask`（转发到 DeepSeek）
+
+## 课程页的顺序
+
+听老师讲 → 记要点、看例子 → 跟我一起做 → 你来试试 → 生活里找一找 → 自己检查一下（选错会马上讲解）→ 点“这一课我学完了”。
+每级的自测放在目录里折叠的“想测一测自己？（可选）”中，不限时。`#notes` / `#notes-N` 是复习本。
 
 ## AI 老师需要的 Secret（在 Cloudflare 后台设置，不要写进代码）
 

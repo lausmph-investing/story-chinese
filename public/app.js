@@ -69,20 +69,21 @@ function path(){return LVS().flatMap(order)}
 function home(){
   CTX='目录页：她正在选择要学的课。';
   const all=path(),nx=all.find(l=>!P.done[l.id]);
-  app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>故事里的语文课</h1><p>跟着方老师，从第1级开始，一课一课往下学。每一级学完，先练一练，再考一考。故事是送给你的课外书，想读就读。</p><a class="cont alt2" href="#games">玩小游戏</a> <a class="cont alt2" href="#typing-sec">学打字</a> <span class="stars">已学会 ${all.filter(l=>P.done[l.id]).length} / ${all.length} 课</span>${nx?`<p style="margin:16px 0 0"><a class="cont" href="#l-${nx.id}">继续学习：第${nx.lv}级 · ${nx.t} →</a></p>`:''}</div>${teach('你好！我是方老师。从上往下，一课一课学就好。哪里不懂，就点右下角的“问方老师”，可以打字，也可以按麦克风说话。')}</div></header>
+  app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>故事里的语文课</h1><p>跟着方老师，从第1级开始，一课一课往下学。每一课：先听老师讲，再跟老师一起做例题，然后自己试一试。故事是送给你的课外书，想读就读。</p><a class="cont alt2" href="#games">玩小游戏</a> <a class="cont alt2" href="#typing-sec">学打字</a> <a class="cont alt2" href="#notes">复习本</a> <span class="stars">已学完 ${all.filter(l=>P.done[l.id]).length} / ${all.length} 课</span>${nx?`<p style="margin:16px 0 0"><a class="cont" href="#l-${nx.id}">继续学习：第${nx.lv}级 · ${nx.t} →</a></p>`:''}</div>${teach('你好！我是方老师。从上往下，一课一课学就好。哪里不懂，就点右下角的“问方老师”，可以打字，也可以按麦克风说话。')}</div></header>
   <main class="wrap"><section class="lvsec" id="typing-sec"><h2 class="h2">辅助课 · 学打字 <small>${TY.filter((L,k)=>P.type[k+1]).length}/${TY.length}</small></h2><p class="note" style="margin-top:0">想在电脑上打中文？先学这一门。会了以后，随时可以回来玩打字游戏。</p>
     <ol class="path">${TY.map((L,k)=>`<li class="${P.type[k+1]?'ok':''}"><a href="#type-${k+1}" style="--c:#0f9b8e"><span class="num">${k+1}</span><span class="tag">打字</span><span class="pt">${L.t}</span><span class="st">${P.type[k+1]?'学会了 ✓':''}</span></a></li>`).join('')}
     <li><a href="#game-rain" style="--c:#0f9b8e"><span class="num">玩</span><span class="tag">游戏</span><span class="pt">字母雨</span></a></li><li><a href="#game-bubble" style="--c:#0f9b8e"><span class="num">玩</span><span class="tag">游戏</span><span class="pt">拼音泡泡</span></a></li></ol></section>
   ${LVS().map(lv=>{const L=order(lv),d=L.filter(l=>P.done[l.id]).length,st=S.filter(x=>x.lv===lv);let n=0;
     return `<section class="lvsec" id="lv-${lv}"><h2 class="h2">第${lv}级 · ${LVN[lv]} <small>${d}/${L.length}</small></h2>
-    <ol class="path">${L.map(l=>`<li class="${P.done[l.id]?'ok':''}${nx===l?' now':''}"><a href="#l-${l.id}" style="--c:${SUBC[l.sub]}"><span class="num">${++n}</span><span class="tag">${l.sub}</span><span class="pt">${l.t}</span><span class="st">${P.done[l.id]?'学会了 ✓':nx===l?'下一课':''}</span></a></li>`).join('')}
-    <li class="sep">练一练</li>
-    <li><a href="#math-${lv}" style="--c:var(--math)"><span class="num">${++n}</span><span class="tag">练习</span><span class="pt">口算练习：${EXG[lv].join('、')}</span></a></li>
-    <li><a href="#words-${lv}" style="--c:var(--red)"><span class="num">${++n}</span><span class="tag">练习</span><span class="pt">字词练习：拼音、偏旁、组词、选词填空</span></a></li>
-    <li class="sep">考一考</li>
-    ${EXS.map((sb,k)=>{const b=P.ex[lv+sb];return `<li><a href="#exam-${lv}-${k}" style="--c:#1f9d55"><span class="num">${++n}</span><span class="tag">考试</span><span class="pt">第${lv}级${sb}卷</span><span class="st">${b!=null?'最好 '+b+' 分':''}</span></a></li>`}).join('')}
-    ${st.length?`<li class="sep">选读故事</li>${st.map(x=>`<li class="opt"><a href="#${x.id}" style="--c:${COL[x.sub]}"><span class="num">读</span><span class="tag">${x.sub}</span><span class="pt">${x.title}</span><span class="st got">${'★'.repeat(starsOf(x))}</span></a></li>`).join('')}`:''}
-    </ol></section>`}).join('')}
+    <ol class="path">${L.map(l=>`<li class="${P.done[l.id]?'ok':''}${nx===l?' now':''}"><a href="#l-${l.id}" style="--c:${SUBC[l.sub]}"><span class="num">${++n}</span><span class="tag">${l.sub}</span><span class="pt">${l.t}</span><span class="st">${P.done[l.id]?'学完了 ✓':nx===l?'下一课':''}</span></a></li>`).join('')}
+    ${st.length?`<li class="sep">选读故事</li>${st.map(x=>`<li class="opt"><a href="#${x.id}" style="--c:${COL[x.sub]}"><span class="num">读</span><span class="tag">${x.sub}</span><span class="pt">${x.title}</span><span class="st">${P.st[x.id]&&Object.keys(P.st[x.id]).length?'读过了':''}</span></a></li>`).join('')}`:''}
+    <li class="sep">练一练（想练就练）</li>
+    <li class="opt"><a href="#math-${lv}" style="--c:var(--math)"><span class="num">练</span><span class="tag">练习</span><span class="pt">口算练习：${EXG[lv].join('、')}</span></a></li>
+    <li class="opt"><a href="#words-${lv}" style="--c:var(--red)"><span class="num">练</span><span class="tag">练习</span><span class="pt">字词练习：拼音、偏旁、组词、选词填空</span></a></li>
+    <li class="opt"><a href="#notes-${lv}" style="--c:var(--blue)"><span class="num">记</span><span class="tag">复习</span><span class="pt">第${lv}级复习本：所有要点和例子</span></a></li>
+    </ol>
+    <details class="testme"><summary>这一级学完了，想测一测自己？（可选）</summary><p class="note" style="margin:6px 0 10px">不限时间。做完可以对答案，错的题老师会讲，还会告诉你回去复习哪一课。</p><ol class="path">${EXS.map((sb,k)=>{const b=P.ex[lv+sb];return `<li class="opt"><a href="#exam-${lv}-${k}" style="--c:#1f9d55"><span class="num">测</span><span class="tag">自测</span><span class="pt">第${lv}级${sb}自测</span><span class="st">${b!=null?'做过了':''}</span></a></li>`}).join('')}</ol></details>
+    </section>`}).join('')}
   <section class="lvsec" id="games"><h2 class="h2">玩一玩</h2><p>学累了？来玩个小游戏，也能长本领。</p>
   <div class="tiles">${Object.entries(GAMES).map(([k,g])=>`<a class="tile" href="#game-${k}" style="--c:${g.c}"><span class="big fun">${g.t}</span><span>${g.d}${g.best()?`<br><small>${g.best()}</small>`:''}</span></a>`).join('')}</div></section>
   <p class="note">点黄色的词可以听发音，拼音可以在顶上开关。</p></main>`;
@@ -112,8 +113,8 @@ const zCard=z=>`<button class="zi" data-say="${z[0]}"><span class="py">${z[1]}</
 function quiz(s){
   const a=P.st[s.id]||(P.st[s.id]={});
   const box=$('qs');
-  box.innerHTML=s.qs.map((q,i)=>{const st=a[i];return `<div class="q"><p>${i+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>{let c='';if(st&&st.last===j)c=j===q[2]?'right':'wrong';if(st&&st.solved&&j===q[2])c='right';return `<button data-q="${i}" data-o="${j}" class="${c}">${'ABC'[j]}. ${o}</button>`}).join('')}</div>${st?(st.solved?`<div class="fb ok">答对了！${q[3]}</div>`:teach('再想一想，换一个试试。<br>提示：回到故事里找一找。')):''}</div>`}).join('')
-  +(s.qs.every((q,i)=>a[i]&&a[i].solved)?`<div class="done fun">这篇得到 ${starsOf(s)} / ${s.qs.length} 颗星<br><small style="font-size:15px">第一次就答对才得星。</small><br><button class="alt" id="redo" style="margin-top:8px">重新做</button></div>`:'');
+  box.innerHTML=s.qs.map((q,i)=>{const st=a[i];return `<div class="q"><p>${i+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>{let c='';if(st&&st.last===j)c=j===q[2]?'right':'wrong';if(st&&st.solved&&j===q[2])c='right';return `<button data-q="${i}" data-o="${j}" class="${c}">${'ABC'[j]}. ${o}</button>`}).join('')}</div>${st?(st.solved?`<div class="fb ok">答对了！${q[3]}</div>`:teach(`“${q[1][st.last]}”不对哦。老师告诉你：${q[3]}<br>再回到故事里找一找，然后选一次。`)):''}</div>`}).join('')
+  +(s.qs.every((q,i)=>a[i]&&a[i].solved)?`<div class="done fun">这篇得到 ${starsOf(s)} / ${s.qs.length} 颗星<br><button class="alt" id="redo" style="margin-top:8px">重新做</button></div>`:'');
   box.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.o,q=s.qs[i];const st=a[i]||(a[i]={first:j});if(st.solved)return;st.last=j;if(j===q[2]){st.solved=true;say('答对了')}save();quiz(s)});
   const r=$('redo');if(r)r.onclick=()=>{P.st[s.id]={};save();quiz(s)};
 }
@@ -244,39 +245,70 @@ const SUBC={'语文':'var(--red)','数学':'var(--math)','科学':'var(--chem)'}
 function lesson(l){
   const all=path(),k=all.indexOf(l),nx=all[k+1],sameLv=nx&&nx.lv===l.lv;
   const steps=(window.TALK&&TALK[l.id])||l.talk||[l.intro,...l.pts];
-  CTX=`第${l.lv}级 ${l.sub}课「${l.t}」：${plain(steps.join(' '))} 例子：${l.ex.map(e=>e[0]+'：'+e[1]).join('；')} 小检查：${l.qs.map((q,i)=>(i+1)+'. '+q[0]+' 选项：'+q[1].join('/')+'（答案：'+q[1][q[2]]+'，先引导别直接说）').join('；')}`;
+  const G=(window.GUIDE&&GUIDE[l.id])||{};
+  const exs=[...l.ex,...(G.more||[])],walk=G.walk||[],tries=G.try||[];
+  CTX=`第${l.lv}级 ${l.sub}课「${l.t}」：${plain(steps.join(' '))} 例子：${exs.map(e=>e[0]+'：'+e[1]).join('；')}${walk.length?' 例题：'+walk.map(w=>plain(w.q)+' → '+plain(w.a)).join('；'):''}${tries.length?' 孩子自己试的题：'+tries.map(t=>plain(t.q)+'（答案：'+plain(t.a)+'，先引导别直接说）').join('；'):''} 小检查：${l.qs.map((q,i)=>(i+1)+'. '+q[0]+' 选项：'+q[1].join('/')+'（答案：'+q[1][q[2]]+'，先引导别直接说）').join('；')}`;
   const seen=P.done[l.id]?steps.length:1;
-  app.innerHTML=`<main class="wrap" style="--c:${SUBC[l.sub]}"><p class="crumb"><a href="#lv-${l.lv}">目录</a> › 第${l.lv}级 · ${LVN[l.lv]} › 第 ${order(l.lv).indexOf(l)+1} 课</p>
+  let sec=0;const H=t=>`<h3 class="sec"><span class="secn">${++sec}</span>${t}</h3>`;
+  app.innerHTML=`<main class="wrap lesson" style="--c:${SUBC[l.sub]}"><p class="crumb"><a href="#lv-${l.lv}">目录</a> › 第${l.lv}级 · ${LVN[l.lv]} › 第 ${order(l.lv).indexOf(l)+1} 课</p>
   <span class="tag">${l.sub}</span><h2 class="h2" style="margin-top:6px">${l.t}</h2>
-  <section class="pane talk"><h3 class="sec">方老师一步一步讲</h3><div id="steps"></div>
+  <section class="pane talk">${H('听方老师讲')}<div id="steps"></div>
   <div class="row" id="stepBtns"><button class="go" id="nextStep">我懂了，下一步 →</button><button class="alt" id="again">再听一遍</button><button class="alt" id="stop">停一停</button></div></section>
-  <div id="after" hidden><div class="story" style="margin-top:20px"><section><div class="pane"><h3 class="sec">记一记：要点</h3><ol class="pts">${l.pts.map(p=>`<li>${p}</li>`).join('')}</ol>
-  <h3 class="sec">看例子</h3><div class="exs">${l.ex.map(e=>`<div class="ex"><b>${e[0]}</b><span>${e[1]}</span></div>`).join('')}</div></div></section>
-  <aside><div class="pane"><h3 class="sec">小检查</h3><div id="lq"></div></div></aside></div></div>
+  <div id="after" hidden>
+  <section class="pane">${H('记一记：要点')}<ol class="pts">${l.pts.map(p=>`<li>${p}</li>`).join('')}</ol>
+  <h3 class="sec sub">看例子</h3><div class="exs">${exs.map(e=>`<button class="ex" data-say="${esc(plain(e[0]+'，'+e[1]))}"><b>${e[0]}</b><span>${e[1]}</span></button>`).join('')}</div><p class="note" style="margin:0">点一个例子，可以听老师读。</p></section>
+  ${walk.length?`<section class="pane">${H('跟我一起做')}<p class="lead">老师先做给你看，每次点“下一步”，看看老师是怎么想的。</p>${walk.map((w,i)=>`<div class="walk" data-w="${i}"><p class="wq"><span class="wn">例 ${i+1}</span>${w.q}</p><ol class="wsteps"></ol><div class="wa" hidden>${teach(`答案：${w.a}`)}</div><div class="row"><button class="go sm wnext">开始 →</button><button class="alt sm wsay">读给我听</button></div></div>`).join('')}</section>`:''}
+  ${tries.length?`<section class="pane">${H('你来试试')}<p class="lead">轮到你啦！先自己想一想，可以说出来、写在纸上。想好了再看答案。这里不打分。</p>${tries.map((t,i)=>`<div class="tryq" data-t="${i}"><p class="wq"><span class="wn">试 ${i+1}</span>${t.q}</p><div class="row"><button class="alt sm thint">给我一点提示</button><button class="go sm tans">我想好了，看答案</button></div><div class="thintbox" hidden>${teach('提示：'+t.hint)}</div><div class="tansbox" hidden><div class="ansline">答案：<b>${t.a}</b></div>${t.why?`<p class="why">${t.why}</p>`:''}<div class="row"><button class="alt sm" data-self="1">我想对了 😊</button><button class="alt sm" data-self="0">我没想对，再看看</button></div><div class="selffb"></div></div></div>`).join('')}</section>`:''}
+  ${G.life?`<section class="pane life">${H('生活里找一找')}${teach(G.life)}</section>`:''}
+  <section class="pane">${H('自己检查一下')}<p class="lead">做几道小题，看看自己是不是真的明白了。选错了没关系，老师会告诉你为什么。</p><div id="lq"></div></section>
+  <section class="pane finish" id="finish"></section>
+  </div>
   <div class="nav"><a href="#lv-${l.lv}">← 回到目录</a>${nx?(sameLv?`<a href="#l-${nx.id}">下一课：${nx.t} →</a>`:`<a href="#math-${l.lv}">下一项：第${l.lv}级口算练习 →</a>`):''}</div></main>`;
   let cur=seen;
   const draw=()=>{
     $('steps').innerHTML=steps.slice(0,cur).map((t,i)=>`<div class="step${i===cur-1?' cur':''}">${teach(`<span class="stepn">第 ${i+1} 步 / 共 ${steps.length} 步</span>${t}`)}</div>`).join('');
     const end=cur>=steps.length;
-    $('nextStep').textContent=end?'讲完了，去做小检查 ↓':'我懂了，下一步 →';
+    $('nextStep').textContent=end?(walk.length?'讲完了，去跟老师一起做 ↓':'讲完了，去看要点和例子 ↓'):'我懂了，下一步 →';
     $('after').hidden=!end;
     const last=$('steps').lastElementChild;if(last&&cur>1)last.scrollIntoView({block:'nearest',behavior:'smooth'});
   };
   const speak=()=>say(plain(steps[cur-1]));
-  $('nextStep').onclick=()=>{if(cur<steps.length){cur++;draw();speak()}else{$('after').scrollIntoView({behavior:'smooth'})}};
+  $('nextStep').onclick=()=>{if(cur<steps.length){cur++;draw();speak()}else{const t=app.querySelector('#after .pane:nth-child('+(walk.length?2:1)+')');(t||$('after')).scrollIntoView({behavior:'smooth'})}};
   $('again').onclick=speak;$('stop').onclick=hush;
-  draw();lquiz(l);scrollTo(0,0);
+  /* 跟我一起做：一步一步展开 */
+  app.querySelectorAll('.walk').forEach(box=>{const w=walk[+box.dataset.w];let n=0;const ol=box.querySelector('.wsteps'),btn=box.querySelector('.wnext');
+    btn.onclick=()=>{if(n<w.steps.length){ol.insertAdjacentHTML('beforeend',`<li>${w.steps[n]}</li>`);say(plain(w.steps[n]));n++;btn.textContent=n<w.steps.length?'下一步 →':'看答案 →'}else{box.querySelector('.wa').hidden=false;say(plain(w.a));btn.hidden=true}};
+    box.querySelector('.wsay').onclick=()=>say(plain(w.q+'。'+w.steps.slice(0,Math.max(n,0)).join('')))});
+  /* 你来试试：提示 / 答案 / 自评 */
+  app.querySelectorAll('.tryq').forEach(box=>{const t=tries[+box.dataset.t];
+    box.querySelector('.thint').onclick=()=>{box.querySelector('.thintbox').hidden=false;say(plain(t.hint))};
+    box.querySelector('.tans').onclick=()=>{box.querySelector('.tansbox').hidden=false;say('答案是：'+plain(t.a)+'。'+plain(t.why||''))};
+    box.querySelectorAll('[data-self]').forEach(b=>b.onclick=()=>{box.querySelector('.selffb').innerHTML=b.dataset.self==='1'?`<p class="fb ok">太棒了！你已经会了。</p>`:teach('没关系！再读一读上面的“跟我一起做”，看看哪一步不一样。还不懂就点右下角问我。')})});
+  draw();lquiz(l);drawFinish(l);bindSay(app);scrollTo(0,0);
   speak();
 }
+function drawFinish(l){const f=$('finish');if(!f)return;
+  f.innerHTML=P.done[l.id]?`<div class="done fun">这一课学完了 ✓<br><small style="font-size:15px">随时可以回来复习，也可以去 <a href="#notes">复习本</a> 看所有要点。</small></div>`:`<p class="lead" style="margin-top:0">讲解、例题都看完了吗？看完就可以给自己打个勾。</p><button class="go" id="markDone">这一课我学完了 ✓</button>`;
+  const b=$('markDone');if(b)b.onclick=()=>{P.done[l.id]=1;save();say('真棒，这一课学完了！');drawFinish(l)}}
 function lquiz(l){
   const a=P.ls[l.id]||(P.ls[l.id]={});
   const box=$('lq');
   const all=l.qs.every((q,i)=>a[i]&&a[i].solved);
-  if(all&&!P.done[l.id]){P.done[l.id]=1;save()}
-  box.innerHTML=l.qs.map((q,i)=>{const st=a[i];return `<div class="q"><p>${i+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>{let c='';if(st&&st.last===j)c=j===q[2]?'right':'wrong';if(st&&st.solved&&j===q[2])c='right';return `<button data-q="${i}" data-o="${j}" class="${c}">${'ABCD'[j]}. ${o}</button>`}).join('')}</div>${st?(st.solved?`<div class="fb ok">答对了！${q[3]}</div>`:teach('再想一想。提示：看看左边的要点和例子。')):''}</div>`}).join('')
-  +(all?`<div class="done fun">这一课学会了！<br><button class="alt" id="lredo" style="margin-top:8px">再做一遍</button></div>`:'');
-  box.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.o,q=l.qs[i];const st=a[i]||(a[i]={first:j});if(st.solved)return;st.last=j;if(j===q[2]){st.solved=true;say('答对了')}save();lquiz(l)});
+  box.innerHTML=l.qs.map((q,i)=>{const st=a[i];return `<div class="q"><p>${i+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>{let c='';if(st&&st.last===j)c=j===q[2]?'right':'wrong';if(st&&st.solved&&j===q[2])c='right';return `<button data-q="${i}" data-o="${j}" class="${c}">${'ABCD'[j]}. ${o}</button>`}).join('')}</div>${st?(st.solved?`<div class="fb ok">答对了！${q[3]}</div>`:teach(`“${q[1][st.last]}”不对哦。老师告诉你：${q[3]}<br>现在你再选一次吧。`)):''}</div>`}).join('')
+  +(all?`<div class="done fun">都弄明白了！<br><button class="alt" id="lredo" style="margin-top:8px">再做一遍</button></div>`:'');
+  box.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.o,q=l.qs[i];const st=a[i]||(a[i]={first:j});if(st.solved)return;st.last=j;if(j===q[2]){st.solved=true;say('答对了')}else say('不对哦。'+plain(q[3]));if(l.qs.every((q,k)=>a[k]&&a[k].solved)&&!P.done[l.id]){P.done[l.id]=1;drawFinish(l)}save();lquiz(l)});
   const r=$('lredo');if(r)r.onclick=()=>{P.ls[l.id]={};save();lquiz(l)};
+}
+
+/* ---------- 复习本 ---------- */
+function notes(lv){
+  const lvs=lv?[lv]:LVS();CTX='复习本：她在复习已学课程的要点。';
+  app.innerHTML=`<main class="wrap"><p class="crumb"><a href="#">目录</a> › 复习本</p><h2 class="h2">${lv?`第${lv}级复习本`:'复习本'}</h2>
+  ${teach('这里是每一课的要点和例子，像一本笔记。做作业前翻一翻；哪课忘了，点标题回去再听一遍。')}
+  <div class="row noprint" style="margin-top:12px">${LVS().map(v=>`<a class="cont alt2${v===lv?' on':''}" href="#notes-${v}">第${v}级</a>`).join('')}<a class="cont alt2" href="#notes">全部</a><button class="alt" id="print">打印</button></div>
+  ${lvs.map(v=>`<section class="lvsec"><h2 class="h2">第${v}级 · ${LVN[v]}</h2>${['语文','数学','科学'].map(sb=>{const L=LS.filter(l=>l.lv===v&&l.sub===sb);return L.length?`<h3 class="sec">${sb}</h3><div class="notes">${L.map(l=>{const G=(window.GUIDE&&GUIDE[l.id])||{};return `<article class="pane note1" style="--c:${SUBC[l.sub]}"><a class="lnk" href="#l-${l.id}">${l.t}</a>${P.done[l.id]?' <small class="donetag">学完了 ✓</small>':''}<ul class="pts">${l.pts.map(p=>`<li>${p}</li>`).join('')}</ul><div class="exs">${[...l.ex,...(G.more||[])].slice(0,4).map(e=>`<div class="ex"><b>${e[0]}</b><span>${e[1]}</span></div>`).join('')}</div></article>`}).join('')}</div>`:''}).join('')}</section>`).join('')}
+  <div class="nav noprint"><a href="#">← 回到目录</a></div></main>`;
+  $('print').onclick=()=>{try{window.print()}catch(e){}};
 }
 
 /* ---------- 考试卷 ---------- */
@@ -296,7 +328,7 @@ function makePaper(lv,sb){
 function exam(lv,sb){
   if(!E||E.lv!==lv||E.sb!==sb||E.done&&E.fresh)E={lv,sb,qs:makePaper(lv,sb),a:{},t0:Date.now(),done:false};
   E.fresh=false;
-  CTX=`第${lv}级${sb}考试卷。${E.done?'已经交卷，可以讲解错题。题目：'+E.qs.map((q,i)=>(i+1)+'. '+plain(q.q)+' 正确答案：'+(q.type==='mc'?q.opts[q.ans]:ansTxt(q))).join('；'):'正在考试中：请不要告诉她任何题目的答案，只鼓励她认真思考、交卷后再讲解。'}`;
+  CTX=`第${lv}级${sb}自测。${E.done?'已经对完答案，可以讲解错题。题目：'+E.qs.map((q,i)=>(i+1)+'. '+plain(q.q)+' 正确答案：'+(q.type==='mc'?q.opts[q.ans]:ansTxt(q))).join('；'):'正在自测中：请不要直接告诉她答案，可以提醒相关知识点、引导她思考，对完答案后再详细讲解。'}`;
   const n=E.qs.length,per=100/n;
   const body=E.qs.map((q,i)=>{
     const st=E.a[i];
@@ -309,20 +341,20 @@ function exam(lv,sb){
   }).join('');
   let head;
   if(E.done){const sc=E.score;const wrongL=[...new Set(E.qs.filter((q,i)=>q.from&&!right(q,E.a[i])).map(q=>q.from.t))];
-    head=`<div class="score"><span class="big fun">${sc} 分</span><span>用时 ${Math.round(E.secs/60)} 分钟 · 答对 ${E.qs.filter((q,i)=>right(q,E.a[i])).length} / ${n} 题</span></div>${teach(sc>=90?'太棒了！你学得真扎实！':sc>=70?'不错哦！看看下面的错题讲解，下次一定更好。':'没关系，考试是为了找到还不会的地方。'+(wrongL.length?'先去复习：'+wrongL.join('、')+'。':'看看下面的讲解吧。'))}`}
-  else head=`<div class="exbar"><span>共 ${n} 题，每题 ${Math.round(per*10)/10} 分</span><span id="clock">用时 0:00</span></div>`;
-  app.innerHTML=`<main class="wrap exam" style="--c:${SUBC[sb]}"><p class="crumb"><a href="#lv-${lv}">目录</a> › 第${lv}级 › 考一考</p><h2 class="h2">第${lv}级 · ${sb}卷</h2>
+    head=`<div class="score"><span class="big fun">答对 ${E.qs.filter((q,i)=>right(q,E.a[i])).length} / ${n}</span><span>下面每道错题都有讲解</span></div>${teach(sc>=90?'太棒了！你学得真扎实！':sc>=70?'不错哦！看看下面的错题讲解，弄懂了就是你的了。':'没关系，自测就是为了找到还不会的地方。'+(wrongL.length?'先去复习：'+wrongL.join('、')+'。':'看看下面的讲解吧。'))}`}
+  else head=`<div class="exbar"><span>共 ${n} 题 · 不限时间，慢慢想</span><span>做完点最下面的“对答案”</span></div>`;
+  app.innerHTML=`<main class="wrap exam" style="--c:${SUBC[sb]}"><p class="crumb"><a href="#lv-${lv}">目录</a> › 第${lv}级 › 测一测</p><h2 class="h2">第${lv}级 · ${sb}自测</h2>
   <p class="printonly">姓名：＿＿＿＿＿＿　日期：＿＿＿＿＿＿　得分：＿＿＿＿</p>
   ${head}<ol class="exlist">${body}</ol>
-  <div class="row noprint">${E.done?`<button class="go" id="again">再考一套新题</button>`:`<button class="go" id="submit">交卷</button>`}<button class="alt" id="print">打印这张卷子</button></div>
-  <div class="nav noprint"><a href="#lv-${lv}">← 回到目录</a>${EXS.indexOf(sb)<2?`<a href="#exam-${lv}-${EXS.indexOf(sb)+1}">下一张：${EXS[EXS.indexOf(sb)+1]}卷 →</a>`:LVS().includes(lv+1)?`<a href="#lv-${lv+1}">去第${lv+1}级 →</a>`:''}</div></main>`;
+  <div class="row noprint">${E.done?`<button class="go" id="again">再做一套新题</button>`:`<button class="go" id="submit">做完了，对答案</button>`}<button class="alt" id="print">打印这张卷子</button></div>
+  <div class="nav noprint"><a href="#lv-${lv}">← 回到目录</a>${EXS.indexOf(sb)<2?`<a href="#exam-${lv}-${EXS.indexOf(sb)+1}">下一份：${EXS[EXS.indexOf(sb)+1]}自测 →</a>`:LVS().includes(lv+1)?`<a href="#lv-${lv+1}">去第${lv+1}级 →</a>`:''}</div></main>`;
   app.querySelectorAll('.exam [data-o]').forEach(b=>b.onclick=()=>{E.a[+b.dataset.i]=+b.dataset.o;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('picked',x===b))});
   app.querySelectorAll('.exam input[data-i]').forEach(inp=>inp.oninput=()=>{const i=+inp.dataset.i;(E.a[i]=E.a[i]||[])[+inp.dataset.k]=inp.value});
   const pr=$('print');pr.onclick=()=>{try{window.print()}catch(e){}};
   if(E.done){$('again').onclick=()=>{E.fresh=true;exam(lv,sb);scrollTo(0,0)};return}
   $('submit').onclick=()=>{
     const left=E.qs.filter((q,i)=>E.a[i]==null||(q.type==='fill'&&!(E.a[i]||[]).some(v=>v!==''))).length;
-    if(left&&!$('submit').dataset.sure){$('submit').dataset.sure=1;$('submit').textContent=`还有 ${left} 题没做，确定交卷？`;return}
+    if(left&&!$('submit').dataset.sure){$('submit').dataset.sure=1;$('submit').textContent=`还有 ${left} 题没做，确定对答案吗？`;return}
     E.done=true;E.secs=(Date.now()-E.t0)/1000;
     E.score=Math.round(E.qs.filter((q,i)=>right(q,E.a[i])).length*per);
     const k=lv+sb;P.ex[k]=Math.max(P.ex[k]||0,E.score);save();
@@ -769,6 +801,7 @@ if(ACC)api('load',{token:ACC.token}).then(r=>{if(r.error==='bad_token'){ACC=null
 function route(){hush();const h=location.hash.slice(1);const s=S.find(x=>x.id===h);
   const ls=h.startsWith('l-')&&LS.find(x=>x.id===h.slice(2));
   const em=h.match(/^exam-([1-9])-([0-2])$/),mm=h.match(/^math-([1-9])$/),wm=h.match(/^words-([1-9])$/),lm=h.match(/^lv-([1-9])$/),gm=h.match(/^game-(\w+)$/);
+  const nm=h.match(/^notes(?:-([1-9]))?$/);if(nm){notes(nm[1]?+nm[1]:0);scrollTo(0,0);return}
   const tm=h.match(/^type-(\d+)$/);if(tm){typing(+tm[1]);return}if(h==='typing'){typingHome();scrollTo(0,0);return}
   if(gm&&GAMES[gm[1]]){GAMES[gm[1]].run();scrollTo(0,0);return}
   if(s)story(s);else if(ls)lesson(ls);else if(em)exam(+em[1],EXS[+em[2]]);else if(mm)math(+mm[1]);else if(wm)words(+wm[1]);

@@ -255,6 +255,32 @@ main{padding-bottom:110px}
 .frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;vertical-align:middle}.frac span:first-child{border-bottom:3px solid currentColor;padding:0 6px}
 @media(max-width:760px){.hero .wrap,.story,.practice{grid-template-columns:minmax(0,1fr)}.text p{font-size:19px}.zis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 学习页：讲解 → 例题 → 自己试 */
+.lesson>.pane,.lesson #after>.pane{margin-top:20px}
+.secn{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;font-size:17px;margin-right:10px;vertical-align:3px}
+h3.sec.sub{font-size:21px;margin-top:18px}
+.lead{color:var(--soft);font-size:16px;margin:-4px 0 14px}
+button.ex{width:100%;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.walk,.tryq{text-align:left;background:var(--bg);border:2px solid var(--line);border-left:6px solid var(--c);border-radius:16px;padding:12px 16px;margin-bottom:14px}
+.wq{font-size:20px;margin:0 0 8px;font-weight:700}
+.wn{display:inline-block;background:var(--c);color:#fff;border-radius:999px;font-size:13px;padding:1px 10px;margin-right:8px;vertical-align:3px;font-weight:400}
+.wsteps{font-size:18px;line-height:1.9;padding-left:1.6em;margin:0 0 8px}
+.wsteps li{animation:fadein .3s}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}}
+.ansline{font-size:19px;margin:8px 0 4px}
+.why{margin:0 0 8px;color:var(--soft)}
+.thintbox,.tansbox{margin-top:8px}
+.finish{text-align:center}
+.cont.alt2.on{background:var(--sun);color:#1b2240;outline:3px solid #1b2240}
+.lesson .nav{margin-bottom:60px}
+details.testme{margin-top:12px;background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:10px 14px}
+details.testme summary{cursor:pointer;font-size:17px;color:var(--soft)}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:20px}
+.note1{border-top:6px solid var(--c);padding:14px 16px}
+.note1 .pts{font-size:16px;margin:8px 0}
+.note1 .ex{grid-template-columns:minmax(0,1fr);gap:2px;padding:6px 10px}
+.note1 .ex b{font-size:16px}
+@media print{.note1{break-inside:avoid;border:1px solid #999}}
 </style>
 </head>
 <body>
@@ -263,21 +289,25 @@ main{padding-bottom:110px}
   <nav><button id="pyBtn" aria-pressed="true">拼音：开</button></nav>
 </div></div>
 <div id="app"><p class="wrap" style="padding:40px 18px">正在打开……</p></div>
-<script src="data.js?v=19"></script>
-<script src="stories2.js?v=19"></script>
-<script src="c1.js?v=19"></script>
-<script src="c2.js?v=19"></script>
-<script src="c3.js?v=19"></script>
-<script src="c4.js?v=19"></script>
-<script src="c5.js?v=19"></script>
-<script src="c6.js?v=19"></script>
-<script src="c7.js?v=19"></script>
-<script src="c7b.js?v=19"></script>
-<script src="c8.js?v=19"></script>
-<script src="c8b.js?v=19"></script>
-<script src="c9.js?v=19"></script>
-<script src="typing.js?v=19"></script>
-<script src="games2.js?v=19"></script>
-<script src="app.js?v=19"></script>
+<script src="data.js?v=20"></script>
+<script src="stories2.js?v=20"></script>
+<script src="c1.js?v=20"></script>
+<script src="c2.js?v=20"></script>
+<script src="c3.js?v=20"></script>
+<script src="c4.js?v=20"></script>
+<script src="c5.js?v=20"></script>
+<script src="c6.js?v=20"></script>
+<script src="c7.js?v=20"></script>
+<script src="c7b.js?v=20"></script>
+<script src="c8.js?v=20"></script>
+<script src="c8b.js?v=20"></script>
+<script src="c9.js?v=20"></script>
+<script src="g1y.js?v=20"></script>
+<script src="g1mk.js?v=20"></script>
+<script src="g2y.js?v=20"></script>
+<script src="g2mk.js?v=20"></script>
+<script src="typing.js?v=20"></script>
+<script src="games2.js?v=20"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>
