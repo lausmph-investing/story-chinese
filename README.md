@@ -4,9 +4,9 @@
 
 - `public/`：网页（index.html、data.js 故事数据、app.js）
   - `c1.js`…`c12.js`：第 1–12 级课程（小学 1–6 级、初中 7–9 级、高中及华侨生联考 10–12 级；含讲解 talk、要点 pts、例子 ex、小检查 qs）
-  - `g1y.js`…`g6mk.js`（第 1–6 级全部小学课程）：补充教学内容 `window.GUIDE[课id]`
+  - `g1y.js`…`g6mk.js`、`g7.js`、`g8.js`：补充教学内容 `window.GUIDE[课id]`
     - `more` 补充例子，`walk` 跟我一起做（分步例题），`try` 你来试试（提示＋答案，不打分），`life` 生活里找一找
-    - 目前已覆盖第 1–6 级（小学全阶段 152 课）；其他级别没有 GUIDE 时，页面自动只显示原有内容
+    - 目前已覆盖第 1–8 级（共 202 课）；其他级别没有 GUIDE 时，页面自动只显示原有内容
 - `src/index.js`：Worker，提供网页和 AI 老师接口 `/api/ask`（转发到 DeepSeek）
 
 ## 课程页与学习路线
