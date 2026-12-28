@@ -259,13 +259,13 @@ function lesson(l){
   app.innerHTML=`<main class="wrap lesson" style="--c:${SUBC[l.sub]}"><p class="crumb"><a href="#lv-${l.lv}">目录</a> › 第${l.lv}级 · ${LVN[l.lv]} › 第 ${order(l.lv).indexOf(l)+1} 课</p>
   <span class="tag">${l.sub}</span><h2 class="h2" style="margin-top:6px">${l.t}</h2>
   <section class="pane talk">${H('听刘老师讲')}<div id="steps"></div>
-  <div class="row" id="stepBtns"><button class="go" id="nextStep">我懂了，下一步 →</button><button class="alt" id="again">再听一遍</button><button class="alt" id="stop">停一停</button></div></section>
+  <div class="row" id="stepBtns"><button class="go" id="nextStep">我懂了，下一步 →</button><button class="alt" id="again">🔊 读这一步</button><button class="alt" id="readAll">🔊 读全部讲解</button><button class="alt" id="stop">停止朗读</button></div></section>
   <div id="after" hidden>
   <section class="pane">${H('记一记：要点')}<ol class="pts">${l.pts.map(p=>`<li>${p}</li>`).join('')}</ol>
   <h3 class="sec sub">看例子</h3><div class="exs">${exs.map(e=>`<button class="ex" data-say="${esc(plain(e[0]+'，'+e[1]))}"><b>${e[0]}</b><span>${e[1]}</span></button>`).join('')}</div><p class="note" style="margin:0">点一个例子，可以听老师读。</p></section>
-  ${walk.length?`<section class="pane">${H('跟我一起做')}<p class="lead">老师先做给你看，每次点“下一步”，看看老师是怎么想的。</p>${walk.map((w,i)=>`<div class="walk" data-w="${i}"><p class="wq"><span class="wn">例 ${i+1}</span>${w.q}</p><ol class="wsteps"></ol><div class="wa" hidden>${teach(`答案：${w.a}`)}</div><div class="row"><button class="go sm wnext">开始 →</button><button class="alt sm wsay">读给我听</button></div></div>`).join('')}</section>`:''}
-  ${tries.length?`<section class="pane">${H('你来试试')}<p class="lead">轮到你啦！先自己想一想，可以说出来、写在纸上。想好了再看答案。这里不打分。</p>${tries.map((t,i)=>`<div class="tryq" data-t="${i}"><p class="wq"><span class="wn">试 ${i+1}</span>${t.q}</p><div class="row"><button class="alt sm thint">给我一点提示</button><button class="go sm tans">我想好了，看答案</button></div><div class="thintbox" hidden>${teach('提示：'+t.hint)}</div><div class="tansbox" hidden><div class="ansline">答案：<b>${t.a}</b></div>${t.why?`<p class="why">${t.why}</p>`:''}<div class="row"><button class="alt sm" data-self="1">我想对了 😊</button><button class="alt sm" data-self="0">我没想对，再看看</button></div><div class="selffb"></div></div></div>`).join('')}</section>`:''}
-  ${G.life?`<section class="pane life">${H('生活里找一找')}${teach(G.life)}</section>`:''}
+  ${walk.length?`<section class="pane">${H('跟我一起做')}<p class="lead">老师先做给你看，每次点“下一步”，看看老师是怎么想的。</p>${walk.map((w,i)=>`<div class="walk" data-w="${i}"><p class="wq"><span class="wn">例 ${i+1}</span>${w.q}</p><ol class="wsteps"></ol><div class="wa" hidden>${teach(`答案：${w.a}`)}</div><div class="row"><button class="go sm wnext">开始 →</button><button class="alt sm wsay">🔊 读给我听</button></div></div>`).join('')}</section>`:''}
+  ${tries.length?`<section class="pane">${H('你来试试')}<p class="lead">轮到你啦！先自己想一想，可以说出来、写在纸上。想好了再看答案。这里不打分。</p>${tries.map((t,i)=>`<div class="tryq" data-t="${i}"><p class="wq"><span class="wn">试 ${i+1}</span>${t.q}</p><div class="row"><button class="alt sm thint">给我一点提示</button><button class="go sm tans">我想好了，看答案</button><button class="alt sm tsay">🔊 读给我听</button></div><div class="thintbox" hidden>${teach('提示：'+t.hint)}</div><div class="tansbox" hidden><div class="ansline">答案：<b>${t.a}</b></div>${t.why?`<p class="why">${t.why}</p>`:''}<div class="row"><button class="alt sm" data-self="1">我想对了 😊</button><button class="alt sm" data-self="0">我没想对，再看看</button></div><div class="selffb"></div></div></div>`).join('')}</section>`:''}
+  ${G.life?`<section class="pane life">${H('生活里找一找')}${teach(G.life)}<div class="row" style="margin-top:10px"><button class="alt sm" id="lifeSay">🔊 读给我听</button></div></section>`:''}
   <section class="pane">${H('自己检查一下')}<p class="lead">做几道小题，看看自己是不是真的明白了。选错了没关系，老师会告诉你为什么。</p><div id="lq"></div></section>
   <section class="pane finish" id="finish"></section>
   </div>
@@ -279,30 +279,33 @@ function lesson(l){
     const last=$('steps').lastElementChild;if(last&&cur>1)last.scrollIntoView({block:'nearest',behavior:'smooth'});
   };
   const speak=()=>say(plain(steps[cur-1]));
-  $('nextStep').onclick=()=>{if(cur<steps.length){cur++;draw();speak()}else{const t=app.querySelector('#after .pane:nth-child('+(walk.length?2:1)+')');(t||$('after')).scrollIntoView({behavior:'smooth'})}};
-  $('again').onclick=speak;$('stop').onclick=hush;
-  /* 跟我一起做：一步一步展开 */
+  $('nextStep').onclick=()=>{if(cur<steps.length){cur++;draw()}else{const t=app.querySelector('#after .pane:nth-child('+(walk.length?2:1)+')');(t||$('after')).scrollIntoView({behavior:'smooth'})}};
+  $('again').onclick=speak;
+  $('readAll').onclick=()=>say(l.t+'。'+plain(steps.join(' ')));
+  $('stop').onclick=hush;
+  /* 跟我一起做：一步一步展开（不自动发声，点“读给我听”再朗读） */
   app.querySelectorAll('.walk').forEach(box=>{const w=walk[+box.dataset.w];let n=0;const ol=box.querySelector('.wsteps'),btn=box.querySelector('.wnext');
-    btn.onclick=()=>{if(n<w.steps.length){ol.insertAdjacentHTML('beforeend',`<li>${w.steps[n]}</li>`);say(plain(w.steps[n]));n++;btn.textContent=n<w.steps.length?'下一步 →':'看答案 →'}else{box.querySelector('.wa').hidden=false;say(plain(w.a));btn.hidden=true}};
-    box.querySelector('.wsay').onclick=()=>say(plain(w.q+'。'+w.steps.slice(0,Math.max(n,0)).join('')))});
-  /* 你来试试：提示 / 答案 / 自评 */
+    btn.onclick=()=>{if(n<w.steps.length){ol.insertAdjacentHTML('beforeend',`<li>${w.steps[n]}</li>`);n++;btn.textContent=n<w.steps.length?'下一步 →':'看答案 →'}else{box.querySelector('.wa').hidden=false;btn.hidden=true}};
+    box.querySelector('.wsay').onclick=()=>say(plain(w.q+'。'+w.steps.slice(0,Math.max(n,0)).join('。')+(box.querySelector('.wa').hidden?'':'。答案：'+w.a)))});
+  /* 你来试试：提示 / 答案 / 自评（点“读给我听”才朗读） */
   app.querySelectorAll('.tryq').forEach(box=>{const t=tries[+box.dataset.t];
-    box.querySelector('.thint').onclick=()=>{box.querySelector('.thintbox').hidden=false;say(plain(t.hint))};
-    box.querySelector('.tans').onclick=()=>{box.querySelector('.tansbox').hidden=false;say('答案是：'+plain(t.a)+'。'+plain(t.why||''))};
+    box.querySelector('.thint').onclick=()=>{box.querySelector('.thintbox').hidden=false};
+    box.querySelector('.tans').onclick=()=>{box.querySelector('.tansbox').hidden=false};
+    box.querySelector('.tsay').onclick=()=>{let txt=t.q;if(!box.querySelector('.thintbox').hidden)txt+='。提示：'+t.hint;if(!box.querySelector('.tansbox').hidden)txt+='。答案是：'+t.a+(t.why?'。'+t.why:'');say(plain(txt))};
     box.querySelectorAll('[data-self]').forEach(b=>b.onclick=()=>{box.querySelector('.selffb').innerHTML=b.dataset.self==='1'?`<p class="fb ok">太棒了！你已经会了。</p>`:teach('没关系！再读一读上面的“跟我一起做”，看看哪一步不一样。还不懂就点右下角问我。')})});
+  if($('lifeSay'))$('lifeSay').onclick=()=>say(plain(G.life));
   draw();lquiz(l);drawFinish(l);bindSay(app);scrollTo(0,0);
-  speak();
 }
 function drawFinish(l){const f=$('finish');if(!f)return;
   f.innerHTML=P.done[l.id]?`<div class="done fun">这一课学完了 ✓<br><small style="font-size:15px">随时可以回来复习，也可以去 <a href="#notes">复习本</a> 看所有要点。</small></div>`:`<p class="lead" style="margin-top:0">讲解、例题都看完了吗？看完就可以给自己打个勾。</p><button class="go" id="markDone">这一课我学完了 ✓</button>`;
-  const b=$('markDone');if(b)b.onclick=()=>{P.done[l.id]=1;save();say('真棒，这一课学完了！');drawFinish(l)}}
+  const b=$('markDone');if(b)b.onclick=()=>{P.done[l.id]=1;save();drawFinish(l)}}
 function lquiz(l){
   const a=P.ls[l.id]||(P.ls[l.id]={});
   const box=$('lq');
   const all=l.qs.every((q,i)=>a[i]&&a[i].solved);
   box.innerHTML=l.qs.map((q,i)=>{const st=a[i];return `<div class="q"><p>${i+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>{let c='';if(st&&st.last===j)c=j===q[2]?'right':'wrong';if(st&&st.solved&&j===q[2])c='right';return `<button data-q="${i}" data-o="${j}" class="${c}">${'ABCD'[j]}. ${o}</button>`}).join('')}</div>${st?(st.solved?`<div class="fb ok">答对了！${q[3]}</div>`:teach(`“${q[1][st.last]}”不对哦。老师告诉你：${q[3]}<br>现在你再选一次吧。`)):''}</div>`}).join('')
   +(all?`<div class="done fun">都弄明白了！<br><button class="alt" id="lredo" style="margin-top:8px">再做一遍</button></div>`:'');
-  box.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.o,q=l.qs[i];const st=a[i]||(a[i]={first:j});if(st.solved)return;st.last=j;if(j===q[2]){st.solved=true;say('答对了')}else say('不对哦。'+plain(q[3]));if(l.qs.every((q,k)=>a[k]&&a[k].solved)&&!P.done[l.id]){P.done[l.id]=1;drawFinish(l)}save();lquiz(l)});
+  box.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.o,q=l.qs[i];const st=a[i]||(a[i]={first:j});if(st.solved)return;st.last=j;if(j===q[2])st.solved=true;if(l.qs.every((q,k)=>a[k]&&a[k].solved)&&!P.done[l.id]){P.done[l.id]=1;drawFinish(l)}save();lquiz(l)});
   const r=$('lredo');if(r)r.onclick=()=>{P.ls[l.id]={};save();lquiz(l)};
 }
 
@@ -523,18 +526,18 @@ function typing(n){
   app.innerHTML=`<main class="wrap" style="--c:#0f9b8e"><p class="crumb"><a href="#typing">目录</a> › 辅助课 · 学打字 › 第 ${n} 课</p>
   <span class="tag">打字</span><h2 class="h2" style="margin-top:6px">${L.t}</h2>
   <section class="pane talk"><h3 class="sec">刘老师一步一步讲</h3><div id="steps"></div>
-  <div class="row"><button class="go" id="nextStep">我懂了，下一步 →</button><button class="alt" id="again">再听一遍</button><button class="alt" id="stop">停一停</button></div></section>
+  <div class="row"><button class="go" id="nextStep">我懂了，下一步 →</button><button class="alt" id="again">🔊 读这一步</button><button class="alt" id="stop">停止朗读</button></div></section>
   <section class="pane" id="after" hidden style="margin-top:20px"><h3 class="sec">动手练一练</h3><div id="tp"></div></section>
   <div class="nav"><a href="#typing">← 回到目录</a>${TY[n]?`<a href="#type-${n+1}">下一课：${TY[n].t} →</a>`:`<a href="#game-rain">去玩打字游戏 →</a>`}</div></main>`;
   let cur=done?steps.length:1;
   const draw=()=>{$('steps').innerHTML=steps.slice(0,cur).map((t,i)=>`<div class="step${i===cur-1?' cur':''}">${teach(`<span class="stepn">第 ${i+1} 步 / 共 ${steps.length} 步</span>${t}`)}</div>`).join('');
     const end=cur>=steps.length;$('nextStep').textContent=end?'讲完了，去练习 ↓':'我懂了，下一步 →';if(end&&$('after').hidden){$('after').hidden=false;startT()}};
   const speak=()=>say(plain(steps[cur-1]));
-  $('nextStep').onclick=()=>{if(cur<steps.length){cur++;draw();speak()}else $('after').scrollIntoView({behavior:'smooth'})};
+  $('nextStep').onclick=()=>{if(cur<steps.length){cur++;draw()}else $('after').scrollIntoView({behavior:'smooth'})};
   $('again').onclick=speak;$('stop').onclick=hush;
-  const finish=msg=>{P.type[n]=1;save();$('tp').insertAdjacentHTML('beforeend',`<div class="done fun">${msg}<br><button class="alt" id="tredo" style="margin-top:8px">再练一遍</button>${TY[n]?` <a class="cont" href="#type-${n+1}" style="margin-top:8px">下一课 →</a>`:''}</div>`);$('tredo').onclick=startT;say('练完了，真棒')};
+  const finish=msg=>{P.type[n]=1;save();$('tp').insertAdjacentHTML('beforeend',`<div class="done fun">${msg}<br><button class="alt" id="tredo" style="margin-top:8px">再练一遍</button>${TY[n]?` <a class="cont" href="#type-${n+1}" style="margin-top:8px">下一课 →</a>`:''}</div>`);$('tredo').onclick=startT};
   function startT(){({keys:keyDrill,ime:imeDrill,real:realDrill})[L.kind](L.items,finish)}
-  draw();scrollTo(0,0);speak();
+  draw();scrollTo(0,0);
 }
 function keyDrill(items,finish){
   let i=0,pos=0,ok=0,bad=0,t0=0;
