@@ -239,6 +239,130 @@
     return out;
   }
 
+  /* 为全部 1–12 级每一课生成 3 个精选互联网网页链接（真实应用 + 权威互动平台 + 百科/工具拓展） */
+  function lessonWebLinks(l) {
+    if (!l) return [];
+    const cleanTitle = l.t.replace(/^(语文|数学|英语|物理|化学|生物|地理|文言文|古诗|宋词|修辞|神话故事|民间故事|名著导读|说明文|议论文|小说阅读|作文)[：:]\s*/, '');
+    const txt = (l.t || '') + ' ' + (l.sub || '');
+    const links = [];
+
+    /* 1. 真实生活与行业应用探索 */
+    links.push({
+      tag: '实际应用',
+      title: `生活中的实际应用：${cleanTitle}`,
+      desc: '看看这个知识点在日常生活、科技或工作里是怎么被用上的',
+      url: 'https://www.google.com/search?q=' + encodeURIComponent(`${cleanTitle} ${l.sub} 生活中的实际应用 例子`)
+    });
+
+    /* 2. 权威互动实验 / 专题学习平台（按学科与主题精准匹配） */
+    if (/电|磁|光|声|波|力|速度|压强|浮力|杠杆|滑轮|能量|动量|引力|物态|热|摆/.test(txt)) {
+      links.push({
+        tag: '互动实验',
+        title: 'PhET 互动物理仿真实验室（中文版）',
+        desc: '科罗拉多大学免费在线实验：亲手拖动电路、透镜、力与波，直观看到原理',
+        url: 'https://phet.colorado.edu/zh_CN/simulations/filter?subjects=physics'
+      });
+    } else if (/化学|分子|原子|元素|酸|碱|pH|盐|金属|燃烧|平衡|电池|电解|有机|物质/.test(txt)) {
+      links.push({
+        tag: '互动实验',
+        title: 'PhET 互动化学仿真实验室（中文版）',
+        desc: '在线搭分子、测溶液 pH、配平化学方程式，零危险做实验',
+        url: 'https://phet.colorado.edu/zh_CN/simulations/filter?subjects=chemistry'
+      });
+    } else if (/太阳系|地球|火山|地震|天气|日晷|经纬|地图/.test(txt)) {
+      links.push({
+        tag: '权威科普',
+        title: 'NASA Space Place 地球与太空科普',
+        desc: 'NASA 官方给青少年的图文科普与小实验，探索地球、太阳系与天气',
+        url: 'https://spaceplace.nasa.gov/'
+      });
+    } else if (l.sub === '生物' || /细胞|光合|呼吸|消化|血液|免疫|疫苗|遗传|DNA|植物|动物|生态|骨骼|肌肉/.test(txt)) {
+      links.push({
+        tag: '权威专题',
+        title: '可汗学院 · 生命科学与生物专题（中文）',
+        desc: '图文并茂的生命科学讲解与真实医学/生态应用案例',
+        url: 'https://zh.khanacademy.org/science/biology'
+      });
+    } else if (l.sub === '数学' && /几何|三角|圆|面积|周长|体积|函数|方程|导数|解析|立体|平行|垂直|对称|抛物线|椭圆|向量/.test(txt)) {
+      links.push({
+        tag: '动态图形',
+        title: `GeoGebra 互动数学实验：${cleanTitle}`,
+        desc: '世界知名的免费动态数学平台，拖动图形与参数亲眼看见规律',
+        url: 'https://www.geogebra.org/search/' + encodeURIComponent(cleanTitle)
+      });
+    } else if (l.sub === '数学') {
+      links.push({
+        tag: '专题练习',
+        title: `可汗学院数学专题：${cleanTitle}`,
+        desc: 'Khan Academy 中文站对应知识点的系统讲解与生活应用题',
+        url: 'https://zh.khanacademy.org/search?page_search_query=' + encodeURIComponent(cleanTitle)
+      });
+    } else if (l.sub === '英语' && l.lv <= 6) {
+      links.push({
+        tag: '趣味英语',
+        title: 'British Council 少儿英语（故事、儿歌与小游戏）',
+        desc: '英国文化协会官方少儿英语站，在真实对话和游戏里巩固本课句型',
+        url: 'https://learnenglishkids.britishcouncil.org/'
+      });
+    } else if (l.sub === '英语') {
+      links.push({
+        tag: '语法与读写',
+        title: 'British Council 青少年英语语法与阅读',
+        desc: '英国文化协会官方学习站，结合真实文章、听力与写作场景练英语',
+        url: 'https://learnenglishteens.britishcouncil.org/grammar'
+      });
+    } else if (/古诗|宋词|诗词|文言|论语|司马光|桃花源|岳阳楼|学弈|劝学|赤壁|爱莲说|题西林壁|游子吟|竹石|观沧海|春望|水调歌头|登高/.test(txt)) {
+      links.push({
+        tag: '古诗文库',
+        title: `古诗文网：${cleanTitle} 原文与赏析`,
+        desc: '查看完整原文、逐字注释、作者生平与创作历史背景',
+        url: 'https://so.gushiwen.cn/search.aspx?value=' + encodeURIComponent(cleanTitle)
+      });
+    } else {
+      links.push({
+        tag: '字词工具',
+        title: '汉典（字源、笔顺、成语与例句查询）',
+        desc: '权威中文辞书网站，查汉字演变、标准笔顺、近反义词和实用例句',
+        url: 'https://www.zdic.net/'
+      });
+    }
+
+    /* 3. 百科 / 双语词典 / 拓展参考 */
+    if (l.sub === '英语') {
+      links.push({
+        tag: '权威词典',
+        title: '剑桥英汉双解词典（Cambridge Dictionary）',
+        desc: '查单词的地道英文例句、英美真人发音和常见固定搭配',
+        url: 'https://dictionary.cambridge.org/zhs/'
+      });
+    } else if (l.sub === '科学' || l.sub === '生物') {
+      links.push({
+        tag: '百科图解',
+        title: `维基百科延伸阅读：${cleanTitle}`,
+        desc: '在中文维基百科搜索相关词条，了解科学原理的发展与现代应用',
+        url: 'https://zh.wikipedia.org/w/index.php?search=' + encodeURIComponent(cleanTitle)
+      });
+    } else if (l.sub === '数学') {
+      links.push({
+        tag: '趣味图解',
+        title: 'PhET 互动数学小实验（分数、面积与函数）',
+        desc: '用可拖拽的可视化教具玩转数学概念，把抽象变直观',
+        url: 'https://phet.colorado.edu/zh_CN/simulations/filter?subjects=math'
+      });
+    } else {
+      links.push({
+        tag: '百科延伸',
+        title: `维基百科中文延伸阅读：${cleanTitle}`,
+        desc: '拓展阅读相关的历史文化、文学典故与百科知识',
+        url: 'https://zh.wikipedia.org/w/index.php?search=' + encodeURIComponent(cleanTitle)
+      });
+    }
+
+    return links;
+  }
+
+  window.lessonWebLinks = lessonWebLinks;
+
   window.lessonDeep = function(l) {
     if (!l || l.lv < 4) return null;
     const text = (l.t || '') + ' ' + (l.sub || '') + ' ' + (l.pts || []).join(' ');
