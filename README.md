@@ -4,9 +4,9 @@
 
 - `public/`：网页（index.html、data.js 故事数据、app.js）
   - `c1.js`…`c9.js`：每级课程（讲解 talk、要点 pts、例子 ex、小检查 qs）
-  - `g1y.js`、`g1mk.js`、`g2y.js`、`g2mk.js`：补充教学内容 `window.GUIDE[课id]`
+  - `g1y.js`、`g1mk.js`、`g2y.js`、`g2mk.js`、`g3y.js`、`g3mk.js`：补充教学内容 `window.GUIDE[课id]`
     - `more` 补充例子，`walk` 跟我一起做（分步例题），`try` 你来试试（提示＋答案，不打分），`life` 生活里找一找
-    - 目前已覆盖第 1–2 级；其他级别没有 GUIDE 时，页面自动只显示原有内容
+    - 目前已覆盖第 1–3 级；其他级别没有 GUIDE 时，页面自动只显示原有内容
 - `src/index.js`：Worker，提供网页和 AI 老师接口 `/api/ask`（转发到 DeepSeek）
 
 ## 课程页的顺序
