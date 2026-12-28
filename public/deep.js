@@ -255,14 +255,14 @@
     });
 
     /* 2. 权威互动实验 / 专题学习平台（按学科与主题精准匹配） */
-    if (/电|磁|光|声|波|力|速度|压强|浮力|杠杆|滑轮|能量|动量|引力|物态|热|摆/.test(txt)) {
+    if (/物理|欧姆|电|磁|光|声|波|力|速度|压强|浮力|杠杆|滑轮|能量|动量|引力|物态|热|摆|惯性|密度|透镜|牛顿|库仑|法拉第|安培/.test(txt)) {
       links.push({
         tag: '互动实验',
         title: 'PhET 互动物理仿真实验室（中文版）',
         desc: '科罗拉多大学免费在线实验：亲手拖动电路、透镜、力与波，直观看到原理',
         url: 'https://phet.colorado.edu/zh_CN/simulations/filter?subjects=physics'
       });
-    } else if (/化学|分子|原子|元素|酸|碱|pH|盐|金属|燃烧|平衡|电池|电解|有机|物质/.test(txt)) {
+    } else if (/化学|分子|原子|元素|酸|碱|pH|盐|金属|燃烧|平衡|电池|电解|有机|物质|离子|氧化/.test(txt)) {
       links.push({
         tag: '互动实验',
         title: 'PhET 互动化学仿真实验室（中文版）',
@@ -317,6 +317,13 @@
         title: `古诗文网：${cleanTitle} 原文与赏析`,
         desc: '查看完整原文、逐字注释、作者生平与创作历史背景',
         url: 'https://so.gushiwen.cn/search.aspx?value=' + encodeURIComponent(cleanTitle)
+      });
+    } else if (l.sub === '科学') {
+      links.push({
+        tag: '科学实验',
+        title: 'PhET 互动科学仿真实验室（中文版）',
+        desc: '科罗拉多大学免费中文互动实验，动手探索水、空气、温度、地球与生命奥秘',
+        url: 'https://phet.colorado.edu/zh_CN/simulations/filter?subjects=physics,chemistry,earth-and-space,biology'
       });
     } else {
       links.push({
