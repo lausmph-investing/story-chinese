@@ -255,6 +255,7 @@ function lesson(l){
   const baseSteps=(window.TALK&&TALK[l.id])||l.talk||[l.intro,...l.pts];
   const D=window.lessonDeep?lessonDeep(l):null;
   const M=window.lessonMedia?lessonMedia(l):null;
+  const W=window.lessonWhy?lessonWhy(l):null;
   const rawSteps=D?[D.historyStep,...baseSteps,D.plainStep]:baseSteps;
   const steps=D?rawSteps.map(s=>D.linkify(s)):rawSteps;
   const G=(window.GUIDE&&GUIDE[l.id])||{};
@@ -272,6 +273,7 @@ function lesson(l){
   <div id="after" hidden>
   <section class="pane">${H('记一记：要点')}<ol class="pts">${l.pts.map(p=>`<li>${D?D.linkify(p):p}</li>`).join('')}</ol>
   <h3 class="sec sub">看例子</h3><div class="exs">${exs.map(e=>`<button class="ex" data-say="${esc(plain(e[0]+'，'+e[1]))}"><b>${e[0]}</b><span>${e[1]}</span></button>`).join('')}</div><p class="note" style="margin:0">点一个例子，可以听老师读。</p></section>
+  ${W?`<section class="pane whybox">${H('十万个为什么')}<h4 class="whyq">${esc(W.q)}</h4><div class="whybody">${W.body.map(p=>`<p>${D?D.linkify(p):p}</p>`).join('')}</div>${W.fun?`<div class="whyfun"><b>💡 小彩蛋：</b>${W.fun}</div>`:''}<div class="row" style="margin-top:12px"><button class="alt sm" id="whySay">🔊 读这篇小文章</button></div></section>`:''}
   ${(D||M)?`<section class="pane">${H(D?'精选视频、维基百科与真实应用':'精选视频与延伸网页')}<p class="lead">${D?'直接在下方看精选动画视频（也可去 B 站看中文讲解），再点开精选网页与维基百科，看看这个知识点在真实世界是怎么用的！':'点开下面精选的动画视频和学习网站，边看边玩，把今天学的知识用起来！'}</p>${ytHtml}${D&&D.wikis.length?`<h4 class="subh">📚 维基百科名词卡片</h4><div class="wchips">${D.wikis.map(w=>`<a class="wchip" href="${w.url}" target="_blank" rel="noopener"><i>W</i>${esc(w.label)} ↗</a>`).join('')}</div>`:''}${webHtml?`<h4 class="subh">🌐 精选权威网页与实际应用</h4>${webHtml}`:''}${D?`<div class="winbar">🏆 成就感小贴士：当年大科学家和大作家花了好多年才摸索出来的规律，你今天花十几分钟就看懂了，真的很了不起！</div>`:''}</section>`:''}
   ${walk.length?`<section class="pane">${H('跟我一起做')}<p class="lead">老师先做给你看，每次点“下一步”，看看老师是怎么想的。</p>${walk.map((w,i)=>`<div class="walk" data-w="${i}"><p class="wq"><span class="wn">例 ${i+1}</span>${w.q}</p><ol class="wsteps"></ol><div class="wa" hidden>${teach(`答案：${w.a}`)}</div><div class="row"><button class="go sm wnext">开始 →</button><button class="alt sm wsay">🔊 读给我听</button></div></div>`).join('')}</section>`:''}
   ${tries.length?`<section class="pane">${H('你来试试')}<p class="lead">轮到你啦！先自己想一想，可以说出来、写在纸上。想好了再看答案。这里不打分。</p>${tries.map((t,i)=>`<div class="tryq" data-t="${i}"><p class="wq"><span class="wn">试 ${i+1}</span>${t.q}</p><div class="row"><button class="alt sm thint">给我一点提示</button><button class="go sm tans">我想好了，看答案</button><button class="alt sm tsay">🔊 读给我听</button></div><div class="thintbox" hidden>${teach('提示：'+t.hint)}</div><div class="tansbox" hidden><div class="ansline">答案：<b>${t.a}</b></div>${t.why?`<p class="why">${t.why}</p>`:''}<div class="row"><button class="alt sm" data-self="1">我想对了 😊</button><button class="alt sm" data-self="0">我没想对，再看看</button></div><div class="selffb"></div></div></div>`).join('')}</section>`:''}
@@ -302,6 +304,7 @@ function lesson(l){
     box.querySelector('.tans').onclick=()=>{box.querySelector('.tansbox').hidden=false};
     box.querySelector('.tsay').onclick=()=>{let txt=t.q;if(!box.querySelector('.thintbox').hidden)txt+='。提示：'+t.hint;if(!box.querySelector('.tansbox').hidden)txt+='。答案是：'+t.a+(t.why?'。'+t.why:'');say(plain(txt))};
     box.querySelectorAll('[data-self]').forEach(b=>b.onclick=()=>{box.querySelector('.selffb').innerHTML=b.dataset.self==='1'?`<p class="fb ok">太棒了！你已经会了。</p>`:teach('没关系！再读一读上面的“跟我一起做”，看看哪一步不一样。还不懂就点右下角问我。')})});
+  if($('whySay')&&W)$('whySay').onclick=()=>say(plain(W.q+'。'+W.body.join(' ')+(W.fun?' 小彩蛋：'+W.fun:'')));
   if($('lifeSay'))$('lifeSay').onclick=()=>say(plain(G.life));
   draw();lquiz(l);drawFinish(l);bindSay(app);scrollTo(0,0);
 }
