@@ -42,17 +42,19 @@ const totalQ=S.reduce((n,s)=>n+s.qs.length,0);
 const total=()=>S.reduce((n,s)=>n+starsOf(s),0);
 
 /* ---------- 朗读 ---------- */
-/* 只用普通话：选 zh-CN（其次 zh-TW）语音，排除粤语 */
-let VOICE=null;
+/* 只用普通话男声：优先 zh-CN（其次 zh-TW）男声，排除粤语 */
+let VOICE=null,VOICE_MALE=false;
+const MALE_V=/Yunxi|Yunjian|Yunyang|Yunze|Yunhao|Yunfeng|Kangkang|Yunjhe|Zhiwei|Binbin|Bobo|Li-?mu|Yu-?shu|Reed|Eddy|Rocko|Grandpa|Male|男|云希|云健|云扬|云泽|康康|彬彬|波波/i;
+const FEM_V=/Xiaoxiao|Xiaoyi|Xiaohan|Xiaomo|Xiaoxuan|Xiaorui|Xiaoshuang|Xiaoyan|Ting-?ting|Huihui|Yaoyao|Lili|Mei-?jia|Flo|Sandy|Shelley|Grandma|Female|女|晓晓|晓伊|婷婷|慧慧|瑶瑶/i;
 function pickVoice(){try{const vs=speechSynthesis.getVoices();if(!vs.length)return;
   const yue=v=>/HK|yue|Cantonese|粤|粵|廣東|广东|Sin-?ji|Aasing|Hiu|Wan ?Lung/i.test(v.lang+' '+v.name);
   const zh=vs.filter(v=>/^(zh|cmn)/i.test(v.lang.replace('_','-'))&&!yue(v));
-  const score=v=>(/zh-CN|cmn-Hans|zh-Hans/i.test(v.lang.replace('_','-'))?10:0)+(/普通话|Mandarin|Xiaoxiao|Yunxi|Xiaoyi|Tingting|Ting-Ting|Huihui|Yaoyao|Kangkang|Lili|Meijia|Google/i.test(v.name)?3:0)+(v.localService?1:0);
-  zh.sort((a,b)=>score(b)-score(a));VOICE=zh[0]||null}catch(e){}}
+  const score=v=>(MALE_V.test(v.name)?30:0)-(FEM_V.test(v.name)?15:0)+(/zh-CN|cmn-Hans|zh-Hans/i.test(v.lang.replace('_','-'))?10:0)+(/普通话|Mandarin|Natural|Online|Google/i.test(v.name)?2:0)+(v.localService?1:0);
+  zh.sort((a,b)=>score(b)-score(a));VOICE=zh[0]||null;VOICE_MALE=!!(VOICE&&MALE_V.test(VOICE.name))}catch(e){}}
 try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
 /* iPhone/iPad 需要先点一下才能朗读：第一次点击时“解锁”语音 */
 addEventListener('pointerdown',function un(){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}removeEventListener('pointerdown',un,true)},true);
-function say(t){try{const u=new SpeechSynthesisUtterance(t);if(!VOICE)pickVoice();if(VOICE){u.voice=VOICE;u.lang=VOICE.lang}else u.lang='zh-CN';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function say(t){try{const u=new SpeechSynthesisUtterance(t);if(!VOICE)pickVoice();if(VOICE){u.voice=VOICE;u.lang=VOICE.lang}else u.lang='zh-CN';u.rate=.88;u.pitch=VOICE_MALE?1:.78;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
 const plain=t=>t.replace(/<[^>]+>/g,'').replace(/[\[\]]/g,'').replace(/&gt;/g,'大于').replace(/&lt;/g,'小于').replace(/&amp;/g,'和');
 
