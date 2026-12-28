@@ -63,7 +63,7 @@ const para=(t,s)=>t.replace(/\[([^\]]+)\]/g,(m,w)=>{const x=s.words.find(v=>v[0]
 const bindSay=root=>root.querySelectorAll('[data-say]').forEach(e=>e.onclick=()=>say(e.dataset.say));
 
 /* ---------- 首页 ---------- */
-function order(lv){const L=LS.filter(l=>l.lv===lv);const by=k=>L.filter(l=>l.sub===k);const y=by('语文'),m=by('数学'),k=by('科学'),out=[];for(let i=0;i<Math.max(y.length,m.length,k.length);i++){if(y[i])out.push(y[i]);if(m[i])out.push(m[i]);if(k[i])out.push(k[i])}return out}
+function order(lv){const L=LS.filter(l=>l.lv===lv);const by=k=>L.filter(l=>l.sub===k);const y=by('语文'),m=by('数学'),k=by('科学'),e=by('英语'),out=[];for(let i=0;i<Math.max(y.length,m.length,k.length,e.length);i++){if(y[i])out.push(y[i]);if(m[i])out.push(m[i]);if(k[i])out.push(k[i]);if(e[i])out.push(e[i])}return out}
 const LVS=()=>[...new Set(LS.map(l=>l.lv))].sort((a,b)=>a-b);
 function path(){return LVS().flatMap(order)}
 function home(){
@@ -83,7 +83,7 @@ function home(){
     <li class="opt"><a href="#words-${lv}" style="--c:var(--red)"><span class="num">练</span><span class="tag">练习</span><span class="pt">字词练习：拼音、偏旁、组词、选词填空</span></a></li>
     <li class="opt"><a href="#notes-${lv}" style="--c:var(--blue)"><span class="num">记</span><span class="tag">复习</span><span class="pt">第${lv}级复习本：所有要点和例子</span></a></li>
     </ol>
-    <details class="testme"><summary>这一级学完了，想测一测自己？（可选）</summary><p class="note" style="margin:6px 0 10px">不限时间。做完可以对答案，错的题老师会讲，还会告诉你回去复习哪一课。</p><ol class="path">${EXS.map((sb,k)=>{const b=P.ex[lv+sb];return `<li class="opt"><a href="#exam-${lv}-${k}" style="--c:#1f9d55"><span class="num">测</span><span class="tag">自测</span><span class="pt">第${lv}级${sb}自测</span><span class="st">${b!=null?'做过了':''}</span></a></li>`}).join('')}</ol></details>
+    <details class="testme"><summary>这一级学完了，想测一测自己？（可选）</summary><p class="note" style="margin:6px 0 10px">不限时间。做完可以对答案，错的题老师会讲，还会告诉你回去复习哪一课。</p><ol class="path">${EXS.map((sb,k)=>LS.some(l=>l.lv===lv&&l.sub===sb)?`<li class="opt"><a href="#exam-${lv}-${k}" style="--c:#1f9d55"><span class="num">测</span><span class="tag">自测</span><span class="pt">第${lv}级${sb}自测</span><span class="st">${P.ex[lv+sb]!=null?'做过了':''}</span></a></li>`:'').join('')}</ol></details>
     </section>`}).join('')}
   <section class="lvsec" id="games"><h2 class="h2">玩一玩</h2><p>学累了？来玩个小游戏，也能长本领。</p>
   <div class="tiles">${Object.entries(GAMES).map(([k,g])=>`<a class="tile" href="#game-${k}" style="--c:${g.c}"><span class="big fun">${g.t}</span><span>${g.d}${g.best()?`<br><small>${g.best()}</small>`:''}</span></a>`).join('')}</div></section>
@@ -245,8 +245,8 @@ function drawW(){
 const LS=window.LESSONS||[];
 // 选项顺序打乱，避免答案总在同一个位置
 LS.forEach(l=>l.qs=l.qs.map(q=>{const o=shuffle(q[1].map((x,i)=>i));return [q[0],o.map(i=>q[1][i]),o.indexOf(q[2]),q[3]]}));
-const LVN=['','小种子','小嫩芽','小树苗','小树','大树','森林','小山','高山','星空','启航 · 高一','攀登 · 高二','筑梦暨南 · 高三'];
-const SUBC={'语文':'var(--red)','数学':'var(--math)','科学':'var(--chem)'};
+const LVN=['','小种子','小嫩芽','小树苗','小树','大树','森林','小山','高山','星空','启航 · 高一','攀登 · 高二','远航 · 高三'];
+const SUBC={'语文':'var(--red)','数学':'var(--math)','科学':'var(--chem)','英语':'#7b4dff'};
 
 function lesson(l){
   const all=path(),k=all.indexOf(l),nx=all[k+1],sameLv=nx&&nx.lv===l.lv;
@@ -309,9 +309,9 @@ function lquiz(l){
   const r=$('lredo');if(r)r.onclick=()=>{P.ls[l.id]={};save();lquiz(l)};
 }
 
-/* ---------- 学习路线（华侨生联考 → 广州暨南大学） ---------- */
+/* ---------- 学习路线（1–12 级全阶段） ---------- */
 function roadmap(){
-  CTX='学习路线页：她在查看从小学到高中毕业、面向华侨生联考和广州暨南大学的 12 级学习路线。';
+  CTX='学习路线页：她在查看从小学到高中毕业的 12 级学习路线。';
   const stages=[
     {t:'第一阶段 · 小学打底（第 1–3 级）',c:'var(--red)',lvs:[1,2,3],
      d:'学好拼音、常用简体字、基本表达和古诗启蒙；扎牢四则运算、分数时间单位和基础科学观察习惯。'},
@@ -319,17 +319,16 @@ function roadmap(){
      d:'掌握修辞、写人写景、阅读抓主旨；打通小数、分数、方程、圆和比例；建立电路、力与物质变化的科学概念。'},
     {t:'第三阶段 · 初中衔接（第 7–9 级）',c:'var(--chem)',lvs:[7,8,9],
      d:'正式进入文言文、古诗词鉴赏、说明文与议论文；学完有理数、函数、几何与二次方程；系统入门初中物理与化学。'},
-    {t:'第四阶段 · 高中与华侨生联考（第 10–12 级）',c:'var(--blue)',lvs:[10,11,12],
-     d:'对照华侨生联考（全国联招）及暨南大学两校联招考纲：语文攻克病句、文言传记、诗词鉴赏与 700 字高分作文；数学覆盖函数、三角、数列、向量、解析几何、立体几何与导数；物理化学覆盖力学、电磁学、光学、物质结构、化学平衡、电化学与有机基础。'}
+    {t:'第四阶段 · 高中进阶与综合（第 10–12 级）',c:'var(--blue)',lvs:[10,11,12],
+     d:'语文攻克病句、文言传记、诗词鉴赏与长篇议论文写作；数学覆盖函数、三角、数列、向量、解析几何、立体几何与导数；英语强化核心语法、阅读、完形、短文改错与写作；物理化学覆盖力学、电磁学、光学、物质结构、化学平衡、电化学与有机基础。'}
   ];
   const all=path(),doneAll=all.filter(l=>P.done[l.id]).length;
   app.innerHTML=`<main class="wrap"><p class="crumb"><a href="#">目录</a> › 学习路线</p>
-  <h2 class="h2">12 级学习路线 · 一步步走向广州暨南大学</h2>
-  ${teach('这是一张从第 1 级一直到高中毕业（第 12 级）的长期地图，共 '+all.length+' 课，你已经学完了 '+doneAll+' 课。不用着急，8 年时间很充裕——每天稳稳学一点，到了高三自然就水到渠成！')}
-  <section class="pane" style="margin-top:16px"><h3 class="sec">华侨生联考 & 暨南大学两校联招科目小贴士</h3>
-  <ul class="pts"><li><b>必考三科</b>：语文、数学、英语（在菲律宾上学，英语本来就是你的大优势！）。</li>
-  <li><b>选考方向</b>：理科考<b>物理 + 化学</b>（本网站第 7–12 级科学课已完整覆盖）；文科考<b>历史 + 地理</b>（两校联招可按专业灵活选考）。</li>
-  <li><b>学习节奏</b>：小学阶段重在培养简体中文阅读写作兴趣和计算准确度；初中开始系统学文言文与数理；高中按考纲查漏补缺。</li></ul></section>
+  <h2 class="h2">12 级学习路线 · 从启蒙到高中毕业</h2>
+  ${teach('这是一张从第 1 级一直到高中毕业（第 12 级）的长期地图，共 '+all.length+' 课，你已经学完了 '+doneAll+' 课。不用着急，每天稳稳学一点，一步一个脚印往前走！')}
+  <section class="pane" style="margin-top:16px"><h3 class="sec">各阶段学习小贴士</h3>
+  <ul class="pts"><li><b>语文 + 数学 + 科学 + 英语</b>：从基础启蒙一路衔接至高中毕业水平。</li>
+  <li><b>学习节奏</b>：小学阶段重在培养简体中文阅读表达兴趣和计算准确度；初中开始系统学习文言文、英语语法与数理；高中阶段按专题深化理解、学会举一反三。</li></ul></section>
   ${stages.map(st=>{
     const L=LS.filter(l=>st.lvs.includes(l.lv));
     const dn=L.filter(l=>P.done[l.id]).length;
@@ -352,14 +351,14 @@ function notes(lv){
   app.innerHTML=`<main class="wrap"><p class="crumb"><a href="#">目录</a> › 复习本</p><h2 class="h2">${lv?`第${lv}级复习本`:'复习本'}</h2>
   ${teach('这里是每一课的要点和例子，像一本笔记。做作业前翻一翻；哪课忘了，点标题回去再听一遍。')}
   <div class="row noprint" style="margin-top:12px">${LVS().map(v=>`<a class="cont alt2${v===lv?' on':''}" href="#notes-${v}">第${v}级</a>`).join('')}<a class="cont alt2" href="#notes">全部</a><button class="alt" id="print">打印</button></div>
-  ${lvs.map(v=>`<section class="lvsec"><h2 class="h2">第${v}级 · ${LVN[v]}</h2>${['语文','数学','科学'].map(sb=>{const L=LS.filter(l=>l.lv===v&&l.sub===sb);return L.length?`<h3 class="sec">${sb}</h3><div class="notes">${L.map(l=>{const G=(window.GUIDE&&GUIDE[l.id])||{};return `<article class="pane note1" style="--c:${SUBC[l.sub]}"><a class="lnk" href="#l-${l.id}">${l.t}</a>${P.done[l.id]?' <small class="donetag">学完了 ✓</small>':''}<ul class="pts">${l.pts.map(p=>`<li>${p}</li>`).join('')}</ul><div class="exs">${[...l.ex,...(G.more||[])].slice(0,4).map(e=>`<div class="ex"><b>${e[0]}</b><span>${e[1]}</span></div>`).join('')}</div></article>`}).join('')}</div>`:''}).join('')}</section>`).join('')}
+  ${lvs.map(v=>`<section class="lvsec"><h2 class="h2">第${v}级 · ${LVN[v]}</h2>${['语文','数学','英语','科学'].map(sb=>{const L=LS.filter(l=>l.lv===v&&l.sub===sb);return L.length?`<h3 class="sec">${sb}</h3><div class="notes">${L.map(l=>{const G=(window.GUIDE&&GUIDE[l.id])||{};return `<article class="pane note1" style="--c:${SUBC[l.sub]}"><a class="lnk" href="#l-${l.id}">${l.t}</a>${P.done[l.id]?' <small class="donetag">学完了 ✓</small>':''}<ul class="pts">${l.pts.map(p=>`<li>${p}</li>`).join('')}</ul><div class="exs">${[...l.ex,...(G.more||[])].slice(0,4).map(e=>`<div class="ex"><b>${e[0]}</b><span>${e[1]}</span></div>`).join('')}</div></article>`}).join('')}</div>`:''}).join('')}</section>`).join('')}
   <div class="nav noprint"><a href="#">← 回到目录</a></div></main>`;
   $('print').onclick=()=>{try{window.print()}catch(e){}};
 }
 
 /* ---------- 考试卷 ---------- */
 const EXG={1:['20以内加减'],2:['100以内加减','乘法口诀'],3:['除法','有余数的除法','三位数乘一位数','认钟表','应用题'],4:['三位数乘一位数','小数加减','有余数的除法','应用题'],5:['小数乘法','解方程','小数加减','应用题'],6:['百分数','圆的周长','圆的面积','解方程'],7:['有理数运算','一元一次方程','乘方和平方根'],8:['勾股定理','一次函数','乘方和平方根','一元一次方程'],9:['一元二次方程','一次函数','勾股定理'],10:['对数运算','向量数量积','一元二次方程'],11:['等差数列','等比数列','向量数量积','对数运算'],12:['简单求导','等差数列','等比数列','对数运算']};
-const EXS=['语文','数学','科学'];
+const EXS=['语文','数学','科学','英语'];
 P.ex=P.ex||{};
 let E=null;
 function makePaper(lv,sb){
@@ -393,7 +392,7 @@ function exam(lv,sb){
   <p class="printonly">姓名：＿＿＿＿＿＿　日期：＿＿＿＿＿＿　得分：＿＿＿＿</p>
   ${head}<ol class="exlist">${body}</ol>
   <div class="row noprint">${E.done?`<button class="go" id="again">再做一套新题</button>`:`<button class="go" id="submit">做完了，对答案</button>`}<button class="alt" id="print">打印这张卷子</button></div>
-  <div class="nav noprint"><a href="#lv-${lv}">← 回到目录</a>${EXS.indexOf(sb)<2?`<a href="#exam-${lv}-${EXS.indexOf(sb)+1}">下一份：${EXS[EXS.indexOf(sb)+1]}自测 →</a>`:LVS().includes(lv+1)?`<a href="#lv-${lv+1}">去第${lv+1}级 →</a>`:''}</div></main>`;
+  <div class="nav noprint"><a href="#lv-${lv}">← 回到目录</a>${EXS.indexOf(sb)<EXS.length-1&&LS.some(l=>l.lv===lv&&l.sub===EXS[EXS.indexOf(sb)+1])?`<a href="#exam-${lv}-${EXS.indexOf(sb)+1}">下一份：${EXS[EXS.indexOf(sb)+1]}自测 →</a>`:LVS().includes(lv+1)?`<a href="#lv-${lv+1}">去第${lv+1}级 →</a>`:''}</div></main>`;
   app.querySelectorAll('.exam [data-o]').forEach(b=>b.onclick=()=>{E.a[+b.dataset.i]=+b.dataset.o;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('picked',x===b))});
   app.querySelectorAll('.exam input[data-i]').forEach(inp=>inp.oninput=()=>{const i=+inp.dataset.i;(E.a[i]=E.a[i]||[])[+inp.dataset.k]=inp.value});
   const pr=$('print');pr.onclick=()=>{try{window.print()}catch(e){}};
@@ -847,7 +846,7 @@ if(ACC)api('load',{token:ACC.token}).then(r=>{if(r.error==='bad_token'){ACC=null
 function route(){hush();const h=location.hash.slice(1);const s=S.find(x=>x.id===h);
   const ls=h.startsWith('l-')&&LS.find(x=>x.id===h.slice(2));
   if(h==='roadmap'){roadmap();scrollTo(0,0);return}
-  const em=h.match(/^exam-([1-9]\d*)-([0-2])$/),mm=h.match(/^math-([1-9]\d*)$/),wm=h.match(/^words-([1-9]\d*)$/),lm=h.match(/^lv-([1-9]\d*)$/),gm=h.match(/^game-(\w+)$/);
+  const em=h.match(/^exam-([1-9]\d*)-([0-3])$/),mm=h.match(/^math-([1-9]\d*)$/),wm=h.match(/^words-([1-9]\d*)$/),lm=h.match(/^lv-([1-9]\d*)$/),gm=h.match(/^game-(\w+)$/);
   const nm=h.match(/^notes(?:-([1-9]\d*))?$/);if(nm){notes(nm[1]?+nm[1]:0);scrollTo(0,0);return}
   const tm=h.match(/^type-(\d+)$/);if(tm){typing(+tm[1]);return}if(h==='typing'){typingHome();scrollTo(0,0);return}
   if(gm&&GAMES[gm[1]]){GAMES[gm[1]].run();scrollTo(0,0);return}
