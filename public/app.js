@@ -56,7 +56,7 @@ try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catc
 addEventListener('pointerdown',function un(){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}removeEventListener('pointerdown',un,true)},true);
 function say(t){try{const u=new SpeechSynthesisUtterance(t);if(!VOICE)pickVoice();if(VOICE){u.voice=VOICE;u.lang=VOICE.lang}else u.lang='zh-CN';u.rate=.88;u.pitch=VOICE_MALE?1:.78;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
-const plain=t=>t.replace(/<[^>]+>/g,'').replace(/[\[\]]/g,'').replace(/&gt;/g,'大于').replace(/&lt;/g,'小于').replace(/&amp;/g,'和');
+const plain=t=>t.replace(/<[^>]+>/g,'').replace(/[\[\]🕰️🌟▶📚]/g,'').replace(/&gt;/g,'大于').replace(/&lt;/g,'小于').replace(/&amp;/g,'和');
 
 const app=$('app');
 let filter='全部';
@@ -252,7 +252,10 @@ const SUBC={'语文':'var(--red)','数学':'var(--math)','科学':'var(--chem)',
 
 function lesson(l){
   const all=path(),k=all.indexOf(l),nx=all[k+1],sameLv=nx&&nx.lv===l.lv;
-  const steps=(window.TALK&&TALK[l.id])||l.talk||[l.intro,...l.pts];
+  const baseSteps=(window.TALK&&TALK[l.id])||l.talk||[l.intro,...l.pts];
+  const D=window.lessonDeep?lessonDeep(l):null;
+  const rawSteps=D?[D.historyStep,...baseSteps,D.plainStep]:baseSteps;
+  const steps=D?rawSteps.map(s=>D.linkify(s)):rawSteps;
   const G=(window.GUIDE&&GUIDE[l.id])||{};
   const exs=[...l.ex,...(G.more||[])],walk=G.walk||[],tries=G.try||[];
   CTX=`第${l.lv}级 ${l.sub}课「${l.t}」：${plain(steps.join(' '))} 例子：${exs.map(e=>e[0]+'：'+e[1]).join('；')}${walk.length?' 例题：'+walk.map(w=>plain(w.q)+' → '+plain(w.a)).join('；'):''}${tries.length?' 孩子自己试的题：'+tries.map(t=>plain(t.q)+'（答案：'+plain(t.a)+'，先引导别直接说）').join('；'):''} 小检查：${l.qs.map((q,i)=>(i+1)+'. '+q[0]+' 选项：'+q[1].join('/')+'（答案：'+q[1][q[2]]+'，先引导别直接说）').join('；')}`;
@@ -262,10 +265,11 @@ function lesson(l){
   <span class="tag">${l.sub}</span><h2 class="h2" style="margin-top:6px">${l.t}</h2>
   ${window.lessonArt?`<div class="lpic">${lessonArt(l)}</div>`:''}
   <section class="pane talk">${H('听刘老师讲')}<div id="steps"></div>
-  <div class="row" id="stepBtns"><button class="go" id="nextStep">我懂了，下一步 →</button><button class="alt" id="again">🔊 读这一步</button><button class="alt" id="readAll">🔊 读全部讲解</button><button class="alt" id="stop">停止朗读</button></div></section>
+  <div class="row" id="stepBtns"><button class="go" id="nextStep">我懂了，下一步 →</button><button class="alt" id="again">🔊 读这一步</button><button class="alt" id="stop">停止朗读</button></div></section>
   <div id="after" hidden>
-  <section class="pane">${H('记一记：要点')}<ol class="pts">${l.pts.map(p=>`<li>${p}</li>`).join('')}</ol>
+  <section class="pane">${H('记一记：要点')}<ol class="pts">${l.pts.map(p=>`<li>${D?D.linkify(p):p}</li>`).join('')}</ol>
   <h3 class="sec sub">看例子</h3><div class="exs">${exs.map(e=>`<button class="ex" data-say="${esc(plain(e[0]+'，'+e[1]))}"><b>${e[0]}</b><span>${e[1]}</span></button>`).join('')}</div><p class="note" style="margin:0">点一个例子，可以听老师读。</p></section>
+  ${D?`<section class="pane">${H('拓展百科与原理视频')}<p class="lead">遇到好奇的名词，点下面蓝字去维基百科查一查；想看动态演示，点 YouTube 看原理动画！</p>${D.wikis.length?`<h4 style="margin:4px 0 6px;font-size:15px;color:var(--soft)">📚 维基百科名词卡片</h4><div class="wchips">${D.wikis.map(w=>`<a class="wchip" href="${w.url}" target="_blank" rel="noopener"><i>W</i>${esc(w.label)} ↗</a>`).join('')}</div>`:''}<h4 style="margin:6px 0 6px;font-size:15px;color:var(--soft)">▶ YouTube 原理动画推荐</h4><div class="ytlist">${D.videos.map(v=>`<a class="ytcard" href="${v.url}" target="_blank" rel="noopener"><span class="ytico">▶</span><span><b>${esc(v.title)} ↗</b><small>${esc(v.desc)}</small></span></a>`).join('')}</div><div class="winbar">🏆 成就感小贴士：当年大科学家和大作家花了好多年才摸索出来的规律，你今天花十几分钟就看懂了，真的很了不起！</div></section>`:''}
   ${walk.length?`<section class="pane">${H('跟我一起做')}<p class="lead">老师先做给你看，每次点“下一步”，看看老师是怎么想的。</p>${walk.map((w,i)=>`<div class="walk" data-w="${i}"><p class="wq"><span class="wn">例 ${i+1}</span>${w.q}</p><ol class="wsteps"></ol><div class="wa" hidden>${teach(`答案：${w.a}`)}</div><div class="row"><button class="go sm wnext">开始 →</button><button class="alt sm wsay">🔊 读给我听</button></div></div>`).join('')}</section>`:''}
   ${tries.length?`<section class="pane">${H('你来试试')}<p class="lead">轮到你啦！先自己想一想，可以说出来、写在纸上。想好了再看答案。这里不打分。</p>${tries.map((t,i)=>`<div class="tryq" data-t="${i}"><p class="wq"><span class="wn">试 ${i+1}</span>${t.q}</p><div class="row"><button class="alt sm thint">给我一点提示</button><button class="go sm tans">我想好了，看答案</button><button class="alt sm tsay">🔊 读给我听</button></div><div class="thintbox" hidden>${teach('提示：'+t.hint)}</div><div class="tansbox" hidden><div class="ansline">答案：<b>${t.a}</b></div>${t.why?`<p class="why">${t.why}</p>`:''}<div class="row"><button class="alt sm" data-self="1">我想对了 😊</button><button class="alt sm" data-self="0">我没想对，再看看</button></div><div class="selffb"></div></div></div>`).join('')}</section>`:''}
   ${G.life?`<section class="pane life">${H('生活里找一找')}${teach(G.life)}<div class="row" style="margin-top:10px"><button class="alt sm" id="lifeSay">🔊 读给我听</button></div></section>`:''}
@@ -284,7 +288,6 @@ function lesson(l){
   const speak=()=>say(plain(steps[cur-1]));
   $('nextStep').onclick=()=>{if(cur<steps.length){cur++;draw()}else{const t=app.querySelector('#after .pane:nth-child('+(walk.length?2:1)+')');(t||$('after')).scrollIntoView({behavior:'smooth'})}};
   $('again').onclick=speak;
-  $('readAll').onclick=()=>say(l.t+'。'+plain(steps.join(' ')));
   $('stop').onclick=hush;
   /* 跟我一起做：一步一步展开（不自动发声，点“读给我听”再朗读） */
   app.querySelectorAll('.walk').forEach(box=>{const w=walk[+box.dataset.w];let n=0;const ol=box.querySelector('.wsteps'),btn=box.querySelector('.wnext');

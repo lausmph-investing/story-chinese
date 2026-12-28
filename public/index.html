@@ -310,6 +310,20 @@ details.testme summary{cursor:pointer;font-size:15px;font-weight:600;color:var(-
 .stage h3 small{font-size:14px;color:var(--soft);font-weight:600}
 .rmbar{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin-bottom:10px}
 .rmbar i{display:block;height:100%;background:var(--c);border-radius:999px}
+/* 四年级及以上：维基百科名词链接与 YouTube 原理动画卡片 */
+a.wlnk{color:var(--blue);text-decoration:underline dotted;text-underline-offset:3px;font-weight:700}
+a.wlnk:hover{text-decoration:underline solid;background:light-dark(#EFF6FF,#1E3A5F);border-radius:4px}
+.wchips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.wchip{display:inline-flex;align-items:center;gap:6px;background:var(--bg);color:var(--navy);border:1.5px solid var(--line);border-bottom-width:3px;border-radius:999px;padding:5px 14px;font-size:14px;font-weight:700;text-decoration:none;transition:border-color .15s,color .15s}
+.wchip:hover{border-color:var(--blue);color:var(--blue)}
+.wchip i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--navy);color:#fff;font-style:normal;font-family:Georgia,serif;font-size:12px;font-weight:700}
+.ytlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:8px 0 6px}
+.ytcard{display:flex;align-items:flex-start;gap:12px;background:var(--bg);border:1.5px solid var(--line);border-bottom-width:3px;border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .12s}
+.ytcard:hover{border-color:#DC2626;transform:translateY(-2px)}
+.ytico{flex:none;width:40px;height:28px;border-radius:8px;background:#DC2626;color:#fff;display:grid;place-items:center;font-size:14px;margin-top:2px}
+.ytcard b{display:block;font-size:15px;color:var(--navy);line-height:1.4}
+.ytcard small{display:block;font-size:13px;color:var(--soft);margin-top:2px}
+.winbar{margin-top:12px;background:light-dark(#ECFDF5,#123524);border:1.5px solid light-dark(#A7F3D0,#1F7A3A);border-radius:12px;padding:10px 14px;font-size:14px;color:light-dark(#14532D,#A7F3D0);font-weight:600}
 </style>
 </head>
 <body>
@@ -359,8 +373,9 @@ details.testme summary{cursor:pointer;font-size:15px;font-weight:600;color:var(-
 <script src="gen.js?v=29"></script>
 <script src="gbio.js?v=29"></script>
 <script src="art.js?v=29"></script>
+<script src="deep.js?v=34"></script>
 <script src="typing.js?v=29"></script>
 <script src="games2.js?v=29"></script>
-<script src="app.js?v=33"></script>
+<script src="app.js?v=34"></script>
 </body>
 </html>
