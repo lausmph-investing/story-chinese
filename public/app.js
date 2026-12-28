@@ -29,7 +29,7 @@ s18:`<svg viewBox="0 0 300 160">${[['#ff7eb6','酸'],['#7b4dff','中'],['#2ec4b6
 s12:`<svg viewBox="0 0 300 160"><rect x="40" y="70" width="170" height="16" rx="3" fill="#9aa0a6"/><path d="M210 70 L250 78 L210 86Z" fill="#9aa0a6"/><rect x="30" y="58" width="12" height="40" rx="3" fill="#9aa0a6"/><g fill="#a0461e">${[[70,74,6],[95,80,8],[120,72,5],[150,79,7],[180,75,6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>${T(110,125,16,'铁 + 水 + 氧气 → 铁锈')}</svg>`
 };
 const TEACHER=`<svg viewBox="0 0 80 80" class="tav" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#ffd23f"/><circle cx="40" cy="44" r="22" fill="#ffd9b3"/><path d="M18 40 Q20 16 40 16 Q60 16 62 40 Q56 26 40 26 Q24 26 18 40Z" fill="#3a2a1a"/><g fill="none" stroke="#1b2240" stroke-width="2.5"><circle cx="31" cy="44" r="6"/><circle cx="49" cy="44" r="6"/><line x1="37" y1="44" x2="43" y2="44"/></g><path d="M32 56 Q40 62 48 56" stroke="#e0412a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
-const teach=(html,id='')=>`<div class="teacher"${id?` id="${id}"`:''}>${TEACHER}<div class="bub"><b>方老师</b>${html}</div></div>`;
+const teach=(html,id='')=>`<div class="teacher"${id?` id="${id}"`:''}>${TEACHER}<div class="bub"><b>刘老师</b>${html}</div></div>`;
 
 /* ---------- 存储 ---------- */
 const KEY='ywkx-v2';
@@ -69,7 +69,7 @@ function path(){return LVS().flatMap(order)}
 function home(){
   CTX='目录页：她正在选择要学的课。';
   const all=path(),nx=all.find(l=>!P.done[l.id]);
-  app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>故事里的语文课</h1><p>跟着方老师，从第1级开始，一课一课往下学。每一课：先听老师讲，再跟老师一起做例题，然后自己试一试。故事是送给你的课外书，想读就读。</p><a class="cont alt2" href="#games">玩小游戏</a> <a class="cont alt2" href="#typing-sec">学打字</a> <a class="cont alt2" href="#notes">复习本</a> <span class="stars">已学完 ${all.filter(l=>P.done[l.id]).length} / ${all.length} 课</span>${nx?`<p style="margin:16px 0 0"><a class="cont" href="#l-${nx.id}">继续学习：第${nx.lv}级 · ${nx.t} →</a></p>`:''}</div>${teach('你好！我是方老师。从上往下，一课一课学就好。哪里不懂，就点右下角的“问方老师”，可以打字，也可以按麦克风说话。')}</div></header>
+  app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>故事里的语文课</h1><p>跟着刘老师，从第1级开始，一课一课往下学。每一课：先听老师讲，再跟老师一起做例题，然后自己试一试。故事是送给你的课外书，想读就读。</p><a class="cont alt2" href="#games">玩小游戏</a> <a class="cont alt2" href="#typing-sec">学打字</a> <a class="cont alt2" href="#notes">复习本</a> <span class="stars">已学完 ${all.filter(l=>P.done[l.id]).length} / ${all.length} 课</span>${nx?`<p style="margin:16px 0 0"><a class="cont" href="#l-${nx.id}">继续学习：第${nx.lv}级 · ${nx.t} →</a></p>`:''}</div>${teach('你好！我是刘老师，英文名叫 Jerry。从上往下，一课一课学就好。哪里不懂，就点右下角的“问刘老师”，可以打字，也可以按麦克风说话。')}</div></header>
   <main class="wrap"><section class="lvsec" id="typing-sec"><h2 class="h2">辅助课 · 学打字 <small>${TY.filter((L,k)=>P.type[k+1]).length}/${TY.length}</small></h2><p class="note" style="margin-top:0">想在电脑上打中文？先学这一门。会了以后，随时可以回来玩打字游戏。</p>
     <ol class="path">${TY.map((L,k)=>`<li class="${P.type[k+1]?'ok':''}"><a href="#type-${k+1}" style="--c:#0f9b8e"><span class="num">${k+1}</span><span class="tag">打字</span><span class="pt">${L.t}</span><span class="st">${P.type[k+1]?'学会了 ✓':''}</span></a></li>`).join('')}
     <li><a href="#game-rain" style="--c:#0f9b8e"><span class="num">玩</span><span class="tag">游戏</span><span class="pt">字母雨</span></a></li><li><a href="#game-bubble" style="--c:#0f9b8e"><span class="num">玩</span><span class="tag">游戏</span><span class="pt">拼音泡泡</span></a></li></ol></section>
@@ -98,7 +98,7 @@ function story(s){
   <section><div class="pane"><div class="pic">${PIC[s.id]}</div><span class="tag">${s.sub}</span><h2>${s.title}</h2>
   <div class="row"><button class="go" id="read">读给我听</button><button class="alt" id="stop">停一停</button></div>
   <div class="text">${s.text.map(t=>`<p>${para(t,s)}</p>`).join('')}</div></div>
-  <div class="pane" style="margin-top:18px"><h3 class="sec">方老师小课</h3>${teach(lessonHtml)}</div></section>
+  <div class="pane" style="margin-top:18px"><h3 class="sec">刘老师小课</h3>${teach(lessonHtml)}</div></section>
   <aside><div class="pane"><h3 class="sec">生词卡</h3><div class="words">${s.words.map(w=>`<button class="word" data-say="${w[0]}"><span class="py">${w[1]}</span><span class="hz">${w[0]}</span><span class="en">${w[2]}</span></button>`).join('')}</div>
   <h3 class="sec">会写的字</h3><div class="zis">${s.zi.map(zCard).join('')}</div>
   <h3 class="sec">想一想</h3><div id="qs"></div></div></aside></div>
@@ -252,7 +252,7 @@ function lesson(l){
   let sec=0;const H=t=>`<h3 class="sec"><span class="secn">${++sec}</span>${t}</h3>`;
   app.innerHTML=`<main class="wrap lesson" style="--c:${SUBC[l.sub]}"><p class="crumb"><a href="#lv-${l.lv}">目录</a> › 第${l.lv}级 · ${LVN[l.lv]} › 第 ${order(l.lv).indexOf(l)+1} 课</p>
   <span class="tag">${l.sub}</span><h2 class="h2" style="margin-top:6px">${l.t}</h2>
-  <section class="pane talk">${H('听方老师讲')}<div id="steps"></div>
+  <section class="pane talk">${H('听刘老师讲')}<div id="steps"></div>
   <div class="row" id="stepBtns"><button class="go" id="nextStep">我懂了，下一步 →</button><button class="alt" id="again">再听一遍</button><button class="alt" id="stop">停一停</button></div></section>
   <div id="after" hidden>
   <section class="pane">${H('记一记：要点')}<ol class="pts">${l.pts.map(p=>`<li>${p}</li>`).join('')}</ol>
@@ -479,7 +479,7 @@ function typing(n){
   const steps=L.talk,done=P.type[n];
   app.innerHTML=`<main class="wrap" style="--c:#0f9b8e"><p class="crumb"><a href="#typing">目录</a> › 辅助课 · 学打字 › 第 ${n} 课</p>
   <span class="tag">打字</span><h2 class="h2" style="margin-top:6px">${L.t}</h2>
-  <section class="pane talk"><h3 class="sec">方老师一步一步讲</h3><div id="steps"></div>
+  <section class="pane talk"><h3 class="sec">刘老师一步一步讲</h3><div id="steps"></div>
   <div class="row"><button class="go" id="nextStep">我懂了，下一步 →</button><button class="alt" id="again">再听一遍</button><button class="alt" id="stop">停一停</button></div></section>
   <section class="pane" id="after" hidden style="margin-top:20px"><h3 class="sec">动手练一练</h3><div id="tp"></div></section>
   <div class="nav"><a href="#typing">← 回到目录</a>${TY[n]?`<a href="#type-${n+1}">下一课：${TY[n].t} →</a>`:`<a href="#game-rain">去玩打字游戏 →</a>`}</div></main>`;
@@ -540,7 +540,7 @@ function realDrill(items,finish){
   let i=0;const norm=s=>s.replace(/\s/g,'').replace(/,/g,'，').replace(/\.$/,'。').replace(/!/g,'！').replace(/\?/g,'？');
   $('tp').innerHTML=`<p class="thint">先切换到中文输入法，再照着打下面的句子，打完按回车或点“检查”。</p><p class="tline hz2" id="rt"></p><input id="rin" class="rin" autocomplete="off" aria-label="在这里打句子"><div class="row"><button class="go" id="rchk">检查</button><button class="alt" id="rskip">跳过这一句</button></div><p class="gstat" id="tst"></p><div id="rh"></div>`;
   const show=()=>{$('rt').textContent=items[i];$('rin').value='';$('tst').textContent=`第 ${i+1} / ${items.length} 句`;$('rin').focus()};
-  const next=()=>{i++;if(i>=items.length){$('rt').textContent='全部打完！';$('rin').disabled=true;finish('你已经会用电脑打中文句子了！以后可以在“问方老师”里打字提问。');return}show()};
+  const next=()=>{i++;if(i>=items.length){$('rt').textContent='全部打完！';$('rin').disabled=true;finish('你已经会用电脑打中文句子了！以后可以在“问刘老师”里打字提问。');return}show()};
   const chk=()=>{const v=norm($('rin').value),w=items[i];
     if(v===w){$('rh').innerHTML=teach('完全正确！');say(w);setTimeout(()=>{$('rh').innerHTML='';next()},900)}
     else if(v.replace(/[，。！？]/g,'')===w.replace(/[，。！？]/g,''))$('rh').innerHTML=teach('字都打对了！再看看<b>标点符号</b>：句子里的标点要一样哦。');
@@ -707,17 +707,17 @@ const CK=KEY+'-chat';
 let chat=[];try{chat=JSON.parse(sessionStorage.getItem(CK)||'[]')}catch(e){}
 let fam='';try{fam=localStorage.getItem(KEY+'-code')||''}catch(e){}
 const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.body.insertAdjacentHTML('beforeend',`<button id="askBtn" class="askbtn">${TEACHER}<span>问方老师</span></button>
-<section id="askBox" class="askbox" hidden aria-label="问方老师"><header><b>问方老师</b><span class="sub">有不懂的就问我吧</span><button id="askX" class="alt sm" aria-label="关闭">关闭</button></header>
+document.body.insertAdjacentHTML('beforeend',`<button id="askBtn" class="askbtn">${TEACHER}<span>问刘老师</span></button>
+<section id="askBox" class="askbox" hidden aria-label="问刘老师"><header><b>问刘老师</b><span class="sub">有不懂的就问我吧</span><button id="askX" class="alt sm" aria-label="关闭">关闭</button></header>
 <div id="askLog" class="asklog"></div>
 <div id="askCode" class="askcode" hidden><label for="famCode">请爸爸妈妈输入家庭口令：</label><div class="row" style="margin:6px 0 0"><input id="famCode" autocomplete="off"><button class="go sm" id="famOk">确定</button></div></div>
 <form id="askF" class="askf"><button type="button" class="mic" id="mic" aria-label="按一下说话"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="vertical-align:-3px"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="currentColor" stroke-width="2" fill="none"/></svg> 说话</button><textarea id="askQ" rows="2" maxlength="300" placeholder="打字，或者按“说话”"></textarea><button class="go" id="askGo">问</button></form></section>`);
 function drawChat(wait){
   const log=$('askLog');
-  log.innerHTML=(chat.length?'':`<div class="m a">你好！我是方老师。读故事、做题时有不懂的，都可以问我。我能看到你现在在哪一页哦。</div>`)+chat.map(m=>`<div class="m ${m.role==='user'?'u':'a'}">${esc(m.content)}</div>`).join('')+(wait?'<div class="m a wait">方老师想一想……</div>':'');
+  log.innerHTML=(chat.length?'':`<div class="m a">你好！我是刘老师，你也可以叫我 Jerry。读故事、做题时有不懂的，都可以问我。我能看到你现在在哪一页哦。</div>`)+chat.map(m=>`<div class="m ${m.role==='user'?'u':'a'}">${esc(m.content)}</div>`).join('')+(wait?'<div class="m a wait">刘老师想一想……</div>':'');
   log.scrollTop=log.scrollHeight;
 }
-const ERR={not_configured:'AI 老师还没有开通，请爸爸妈妈在 Cloudflare 里设置好 DeepSeek 密钥。',too_fast:'问得太快啦，休息一分钟再问吧。',no_balance:'AI 老师的额度用完了，请爸爸妈妈充值。',upstream:'方老师有点忙，过一会儿再试试。',empty:'方老师没听清，再问一次吧。',offline:'现在连不上 AI 老师。它只在正式网址上能用，也要连着网络。'};
+const ERR={not_configured:'AI 老师还没有开通，请爸爸妈妈在 Cloudflare 里设置好 DeepSeek 密钥。',too_fast:'问得太快啦，休息一分钟再问吧。',no_balance:'AI 老师的额度用完了，请爸爸妈妈充值。',upstream:'刘老师有点忙，过一会儿再试试。',empty:'刘老师没听清，再问一次吧。',offline:'现在连不上 AI 老师。它只在正式网址上能用，也要连着网络。'};
 async function send(q){
   chat.push({role:'user',content:q});drawChat(true);$('askGo').disabled=true;
   try{

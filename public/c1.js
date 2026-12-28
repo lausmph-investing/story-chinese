@@ -1,5 +1,5 @@
 // 新课程 第1级（对应小学一年级）
-// 每课：id, lv, sub, t 标题, talk 方老师一步一步讲, pts 要点, ex 例子, qs 小检查 [题目, 选项, 正确序号, 讲解]
+// 每课：id, lv, sub, t 标题, talk 刘老师一步一步讲, pts 要点, ex 例子, qs 小检查 [题目, 选项, 正确序号, 讲解]
 window.LESSONS=(window.LESSONS||[]).concat([
 /* ---------- 语文 ---------- */
 {id:'1y01',lv:1,sub:'语文',t:'拼音第一课：a o e',
