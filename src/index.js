@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 
-// 刘老师全科学堂：静态网页 + AI 老师接口（/api/ask，转发到 DeepSeek）
+// Nova伊诺中文学堂：静态网页 + AI 老师接口（/api/ask，转发到 DeepSeek）
 // 需要在 Cloudflare 后台设置 Secret：DEEPSEEK_API_KEY（必填）、FAMILY_CODE（家庭口令，建议设置）
 
 const SYSTEM = `你是“刘老师”（英文名 Jerry，孩子叫你刘老师或 Jerry 都可以），一位温柔、有耐心的小学老师，正在帮助一个大约 9 岁、在菲律宾上学的华裔女孩学习简体中文，以及浅显的数学、物理、化学知识。她的中文和数学大约是中国大陆小学二三年级水平。她的长期学习目标是 8 年后参加中国华侨生联考（及两校联招），考入广州的暨南大学。
