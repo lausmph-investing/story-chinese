@@ -69,8 +69,9 @@ function path(){return LVS().flatMap(order)}
 function home(){
   CTX='目录页：她正在选择要学的课。';
   const all=path(),nx=all.find(l=>!P.done[l.id]);
-  app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>故事里的语文课</h1><p>跟着刘老师，从第1级开始，一课一课往下学。每一课：先听老师讲，再跟老师一起做例题，然后自己试一试。故事是送给你的课外书，想读就读。</p><a class="cont alt2" href="#games">玩小游戏</a> <a class="cont alt2" href="#typing-sec">学打字</a> <a class="cont alt2" href="#notes">复习本</a> <span class="stars">已学完 ${all.filter(l=>P.done[l.id]).length} / ${all.length} 课</span>${nx?`<p style="margin:16px 0 0"><a class="cont" href="#l-${nx.id}">继续学习：第${nx.lv}级 · ${nx.t} →</a></p>`:''}</div>${teach('你好！我是刘老师，英文名叫 Jerry。从上往下，一课一课学就好。哪里不懂，就点右下角的“问刘老师”，可以打字，也可以按麦克风说话。')}</div></header>
-  <main class="wrap"><section class="lvsec" id="typing-sec"><h2 class="h2">辅助课 · 学打字 <small>${TY.filter((L,k)=>P.type[k+1]).length}/${TY.length}</small></h2><p class="note" style="margin-top:0">想在电脑上打中文？先学这一门。会了以后，随时可以回来玩打字游戏。</p>
+  app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>故事里的语文课</h1><p>跟着刘老师，从第1级开始，一课一课往下学。每一课：先听老师讲，再跟老师一起做例题，然后自己试一试。故事是送给你的课外书，想读就读。</p><a class="cont alt2" href="#games">玩小游戏</a> <a class="cont alt2" href="#typing-sec">学打字</a> <a class="cont alt2" href="#roadmap">学习路线</a> <a class="cont alt2" href="#notes">复习本</a> <span class="stars">已学完 ${all.filter(l=>P.done[l.id]).length} / ${all.length} 课</span>${nx?`<p style="margin:16px 0 0"><a class="cont" href="#l-${nx.id}">继续学习：第${nx.lv}级 · ${nx.t} →</a></p>`:''}</div>${teach('你好！我是刘老师，英文名叫 Jerry。从上往下，一课一课学就好。哪里不懂，就点右下角的“问刘老师”，可以打字，也可以按麦克风说话。')}</div></header>
+  <main class="wrap"><nav class="lvjump" aria-label="快速跳转级别">${LVS().map(lv=>`<a href="#lv-${lv}">第${lv}级</a>`).join('')}</nav>
+  <section class="lvsec" id="typing-sec"><h2 class="h2">辅助课 · 学打字 <small>${TY.filter((L,k)=>P.type[k+1]).length}/${TY.length}</small></h2><p class="note" style="margin-top:0">想在电脑上打中文？先学这一门。会了以后，随时可以回来玩打字游戏。</p>
     <ol class="path">${TY.map((L,k)=>`<li class="${P.type[k+1]?'ok':''}"><a href="#type-${k+1}" style="--c:#0f9b8e"><span class="num">${k+1}</span><span class="tag">打字</span><span class="pt">${L.t}</span><span class="st">${P.type[k+1]?'学会了 ✓':''}</span></a></li>`).join('')}
     <li><a href="#game-rain" style="--c:#0f9b8e"><span class="num">玩</span><span class="tag">游戏</span><span class="pt">字母雨</span></a></li><li><a href="#game-bubble" style="--c:#0f9b8e"><span class="num">玩</span><span class="tag">游戏</span><span class="pt">拼音泡泡</span></a></li></ol></section>
   ${LVS().map(lv=>{const L=order(lv),d=L.filter(l=>P.done[l.id]).length,st=S.filter(x=>x.lv===lv);let n=0;
@@ -161,7 +162,12 @@ Object.assign(GEN,{
 '乘方和平方根':()=>{const n=rnd(2,20);if(Math.random()<.5)return{q:`${n}² = ?`,ans:[n*n],how:`${n}² 表示 ${n} × ${n} = ${n*n}。`};return{q:`√${n*n} = ?`,ans:[n],how:`想：哪个正数的平方等于 ${n*n}？${n} × ${n} = ${n*n}，所以 √${n*n} = ${n}。`}},
 '勾股定理':()=>{const [a,b,c]=pick([[3,4,5],[6,8,10],[5,12,13],[9,12,15],[8,15,17],[12,16,20],[7,24,25]]);if(Math.random()<.5)return{q:`直角三角形两条直角边是 ${a} 和 ${b}，斜边是多少？`,ans:[c],how:`勾股定理：斜边² = ${a}² + ${b}² = ${a*a} + ${b*b} = ${c*c}，所以斜边 = √${c*c} = ${c}。`};return{q:`直角三角形斜边是 ${c}，一条直角边是 ${a}，另一条直角边是多少？`,ans:[b],how:`另一条直角边² = ${c}² − ${a}² = ${c*c} − ${a*a} = ${b*b}，所以它等于 √${b*b} = ${b}。`}},
 '一次函数':()=>{const k=pick([-3,-2,2,3,4]),b=rnd(-6,6),x=rnd(-5,6);return{q:`一次函数 y = ${k}x ${b<0?'−':'+'} ${Math.abs(b)}，当 x = ${x} 时，y = ?`,ans:[k*x+b],neg:1,how:`把 x = ${x} 代进去：y = ${k} × ${sg(x)} ${b<0?'−':'+'} ${Math.abs(b)} = ${k*x} ${b<0?'−':'+'} ${Math.abs(b)} = ${k*x+b}。`}},
-'一元二次方程':()=>{let p=rnd(-6,6),q=rnd(-6,6);if(p===q)q=p+rnd(1,4);const lo=Math.min(p,q),hi=Math.max(p,q),B=-(p+q),C=p*q;const t=(v,x)=>v===0?'':` ${v<0?'−':'+'} ${Math.abs(v)===1&&x?'':Math.abs(v)}${x}`;const f=v=>v===0?'x':`(x${t(-v,'')})`;return{q:`解方程 x²${t(B,'x')}${t(C,'')} = 0`,ans:[lo,hi],labels:['较小的根','较大的根'],neg:1,how:`因式分解：找两个数，它们的乘积是 ${C}，和是 ${B}，这两个数是 ${-lo} 和 ${-hi}。方程化成 ${f(lo)}${f(hi)} = 0，所以 x = ${lo} 或 x = ${hi}。`}}
+'一元二次方程':()=>{let p=rnd(-6,6),q=rnd(-6,6);if(p===q)q=p+rnd(1,4);const lo=Math.min(p,q),hi=Math.max(p,q),B=-(p+q),C=p*q;const t=(v,x)=>v===0?'':` ${v<0?'−':'+'} ${Math.abs(v)===1&&x?'':Math.abs(v)}${x}`;const f=v=>v===0?'x':`(x${t(-v,'')})`;return{q:`解方程 x²${t(B,'x')}${t(C,'')} = 0`,ans:[lo,hi],labels:['较小的根','较大的根'],neg:1,how:`因式分解：找两个数，它们的乘积是 ${C}，和是 ${B}，这两个数是 ${-lo} 和 ${-hi}。方程化成 ${f(lo)}${f(hi)} = 0，所以 x = ${lo} 或 x = ${hi}。`}},
+'对数运算':()=>{const [b,e]=pick([[2,2],[2,3],[2,4],[2,5],[3,2],[3,3],[5,2],[10,2],[10,3]]);const N=Math.pow(b,e);return{q:`${b===10?'lg ':'log'+({2:'₂',3:'₃',5:'₅'}[b]||b)}${N} = ?`,ans:[e],how:`想：${b} 的几次方等于 ${N}？因为 ${b} 的 ${e} 次方等于 ${N}，所以答案是 ${e}。`}},
+'向量数量积':()=>{const x1=rnd(-4,5),y1=rnd(-4,5),x2=rnd(-4,5),y2=rnd(-4,5);return{q:`已知向量 a=(${x1}, ${y1})，b=(${x2}, ${y2})，求 a · b`,ans:[x1*x2+y1*y2],neg:1,how:`数量积 a · b = ${x1}×${sg(x2)} + ${y1}×${sg(y2)} = ${x1*x2} + ${sg(y1*y2)} = ${x1*x2+y1*y2}。`}},
+'等差数列':()=>{const a1=rnd(1,10),d=rnd(2,6),n=rnd(5,10),an=a1+(n-1)*d;return{q:`等差数列首项 a₁=${a1}，公差 d=${d}，求第 ${n} 项 a_${n}`,ans:[an],how:`通项公式 a_n = a₁ + (n−1)d = ${a1} + ${n-1}×${d} = ${a1} + ${(n-1)*d} = ${an}。`}},
+'等比数列':()=>{const a1=rnd(1,4),q=pick([2,3]),n=q===2?rnd(4,6):rnd(3,4),an=a1*Math.pow(q,n-1);return{q:`等比数列首项 a₁=${a1}，公比 q=${q}，求第 ${n} 项 a_${n}`,ans:[an],how:`通项公式 a_n = a₁·q^(n−1) = ${a1} × ${q}^${n-1} = ${an}。`}},
+'简单求导':()=>{const a=rnd(1,5),b=rnd(-6,6),x=rnd(1,4),ans=2*a*x+b;return{q:`函数 f(x) = ${a===1?'':a}x² ${b<0?'−':'+'} ${Math.abs(b)}x，求 f′(${x})`,ans:[ans],neg:1,how:`先求导：f′(x) = ${2*a}x ${b<0?'−':'+'} ${Math.abs(b)}。代入 x = ${x}：${2*a}×${x} ${b<0?'−':'+'} ${Math.abs(b)} = ${ans}。`}}
 });
 const mn=t=>t.replace(/(^|[^\w])-(\d)/g,'$1−$2');
 for(const k in GEN){const f=GEN[k];GEN[k]=()=>{const c=f();c.q=mn(c.q);c.how=mn(c.how);return c}}
@@ -239,7 +245,7 @@ function drawW(){
 const LS=window.LESSONS||[];
 // 选项顺序打乱，避免答案总在同一个位置
 LS.forEach(l=>l.qs=l.qs.map(q=>{const o=shuffle(q[1].map((x,i)=>i));return [q[0],o.map(i=>q[1][i]),o.indexOf(q[2]),q[3]]}));
-const LVN=['','小种子','小嫩芽','小树苗','小树','大树','森林','小山','高山','星空'];
+const LVN=['','小种子','小嫩芽','小树苗','小树','大树','森林','小山','高山','星空','启航 · 高一','攀登 · 高二','筑梦暨南 · 高三'];
 const SUBC={'语文':'var(--red)','数学':'var(--math)','科学':'var(--chem)'};
 
 function lesson(l){
@@ -300,6 +306,43 @@ function lquiz(l){
   const r=$('lredo');if(r)r.onclick=()=>{P.ls[l.id]={};save();lquiz(l)};
 }
 
+/* ---------- 学习路线（华侨生联考 → 广州暨南大学） ---------- */
+function roadmap(){
+  CTX='学习路线页：她在查看从小学到高中毕业、面向华侨生联考和广州暨南大学的 12 级学习路线。';
+  const stages=[
+    {t:'第一阶段 · 小学打底（第 1–3 级）',c:'var(--red)',lvs:[1,2,3],
+     d:'学好拼音、常用简体字、基本表达和古诗启蒙；扎牢四则运算、分数时间单位和基础科学观察习惯。'},
+    {t:'第二阶段 · 小学进阶（第 4–6 级）',c:'var(--math)',lvs:[4,5,6],
+     d:'掌握修辞、写人写景、阅读抓主旨；打通小数、分数、方程、圆和比例；建立电路、力与物质变化的科学概念。'},
+    {t:'第三阶段 · 初中衔接（第 7–9 级）',c:'var(--chem)',lvs:[7,8,9],
+     d:'正式进入文言文、古诗词鉴赏、说明文与议论文；学完有理数、函数、几何与二次方程；系统入门初中物理与化学。'},
+    {t:'第四阶段 · 高中与华侨生联考（第 10–12 级）',c:'var(--blue)',lvs:[10,11,12],
+     d:'对照华侨生联考（全国联招）及暨南大学两校联招考纲：语文攻克病句、文言传记、诗词鉴赏与 700 字高分作文；数学覆盖函数、三角、数列、向量、解析几何、立体几何与导数；物理化学覆盖力学、电磁学、光学、物质结构、化学平衡、电化学与有机基础。'}
+  ];
+  const all=path(),doneAll=all.filter(l=>P.done[l.id]).length;
+  app.innerHTML=`<main class="wrap"><p class="crumb"><a href="#">目录</a> › 学习路线</p>
+  <h2 class="h2">12 级学习路线 · 一步步走向广州暨南大学</h2>
+  ${teach('这是一张从第 1 级一直到高中毕业（第 12 级）的长期地图，共 '+all.length+' 课，你已经学完了 '+doneAll+' 课。不用着急，8 年时间很充裕——每天稳稳学一点，到了高三自然就水到渠成！')}
+  <section class="pane" style="margin-top:16px"><h3 class="sec">华侨生联考 & 暨南大学两校联招科目小贴士</h3>
+  <ul class="pts"><li><b>必考三科</b>：语文、数学、英语（在菲律宾上学，英语本来就是你的大优势！）。</li>
+  <li><b>选考方向</b>：理科考<b>物理 + 化学</b>（本网站第 7–12 级科学课已完整覆盖）；文科考<b>历史 + 地理</b>（两校联招可按专业灵活选考）。</li>
+  <li><b>学习节奏</b>：小学阶段重在培养简体中文阅读写作兴趣和计算准确度；初中开始系统学文言文与数理；高中按考纲查漏补缺。</li></ul></section>
+  ${stages.map(st=>{
+    const L=LS.filter(l=>st.lvs.includes(l.lv));
+    const dn=L.filter(l=>P.done[l.id]).length;
+    const pct=L.length?Math.round(dn*100/L.length):0;
+    return `<section class="pane stage" style="--c:${st.c};margin-top:16px"><h3>${st.t} <small>${dn} / ${L.length} 课（${pct}%）</small></h3>
+    <div class="rmbar"><i style="width:${pct}%"></i></div>
+    <p>${st.d}</p>
+    <div class="row">${st.lvs.map(lv=>{
+      const ll=LS.filter(l=>l.lv===lv),ld=ll.filter(l=>P.done[l.id]).length;
+      const gcnt=ll.filter(l=>window.GUIDE&&GUIDE[l.id]).length;
+      return `<a class="cont alt2" href="#lv-${lv}">第${lv}级 · ${LVN[lv]}（${ld}/${ll.length}${gcnt?' · 含精讲':''}）</a>`;
+    }).join('')}</div></section>`;
+  }).join('')}
+  <div class="nav"><a href="#">← 回到目录</a><a href="#notes">去看复习本 →</a></div></main>`;
+}
+
 /* ---------- 复习本 ---------- */
 function notes(lv){
   const lvs=lv?[lv]:LVS();CTX='复习本：她在复习已学课程的要点。';
@@ -312,7 +355,7 @@ function notes(lv){
 }
 
 /* ---------- 考试卷 ---------- */
-const EXG={7:['有理数运算','一元一次方程','乘方和平方根'],8:['勾股定理','一次函数','乘方和平方根','一元一次方程'],9:['一元二次方程','一次函数','勾股定理'],1:['20以内加减'],2:['100以内加减','乘法口诀'],3:['除法','有余数的除法','三位数乘一位数','认钟表','应用题'],4:['三位数乘一位数','小数加减','有余数的除法','应用题'],5:['小数乘法','解方程','小数加减','应用题'],6:['百分数','圆的周长','圆的面积','解方程']};
+const EXG={1:['20以内加减'],2:['100以内加减','乘法口诀'],3:['除法','有余数的除法','三位数乘一位数','认钟表','应用题'],4:['三位数乘一位数','小数加减','有余数的除法','应用题'],5:['小数乘法','解方程','小数加减','应用题'],6:['百分数','圆的周长','圆的面积','解方程'],7:['有理数运算','一元一次方程','乘方和平方根'],8:['勾股定理','一次函数','乘方和平方根','一元一次方程'],9:['一元二次方程','一次函数','勾股定理'],10:['对数运算','向量数量积','一元二次方程'],11:['等差数列','等比数列','向量数量积','对数运算'],12:['简单求导','等差数列','等比数列','对数运算']};
 const EXS=['语文','数学','科学'];
 P.ex=P.ex||{};
 let E=null;
@@ -800,8 +843,9 @@ if(ACC)api('load',{token:ACC.token}).then(r=>{if(r.error==='bad_token'){ACC=null
 /* ---------- 路由 ---------- */
 function route(){hush();const h=location.hash.slice(1);const s=S.find(x=>x.id===h);
   const ls=h.startsWith('l-')&&LS.find(x=>x.id===h.slice(2));
-  const em=h.match(/^exam-([1-9])-([0-2])$/),mm=h.match(/^math-([1-9])$/),wm=h.match(/^words-([1-9])$/),lm=h.match(/^lv-([1-9])$/),gm=h.match(/^game-(\w+)$/);
-  const nm=h.match(/^notes(?:-([1-9]))?$/);if(nm){notes(nm[1]?+nm[1]:0);scrollTo(0,0);return}
+  if(h==='roadmap'){roadmap();scrollTo(0,0);return}
+  const em=h.match(/^exam-([1-9]\d*)-([0-2])$/),mm=h.match(/^math-([1-9]\d*)$/),wm=h.match(/^words-([1-9]\d*)$/),lm=h.match(/^lv-([1-9]\d*)$/),gm=h.match(/^game-(\w+)$/);
+  const nm=h.match(/^notes(?:-([1-9]\d*))?$/);if(nm){notes(nm[1]?+nm[1]:0);scrollTo(0,0);return}
   const tm=h.match(/^type-(\d+)$/);if(tm){typing(+tm[1]);return}if(h==='typing'){typingHome();scrollTo(0,0);return}
   if(gm&&GAMES[gm[1]]){GAMES[gm[1]].run();scrollTo(0,0);return}
   if(s)story(s);else if(ls)lesson(ls);else if(em)exam(+em[1],EXS[+em[2]]);else if(mm)math(+mm[1]);else if(wm)words(+wm[1]);
