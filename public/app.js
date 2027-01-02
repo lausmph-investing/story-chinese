@@ -35,7 +35,7 @@ const teach=(html,id='')=>`<div class="teacher"${id?` id="${id}"`:''}>${TEACHER}
 const KEY='ywkx-v2';
 let P={st:{},ls:{},done:{},math:{r:0,t:0},words:{r:0,t:0}};
 try{Object.assign(P,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-P.ls=P.ls||{};P.done=P.done||{};P.ex=P.ex||{};
+P.ls=P.ls||{};P.done=P.done||{};P.ex=P.ex||{};P.read=P.read||{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}window.__sync&&window.__sync()};
 const starsOf=s=>{const a=P.st[s.id]||{};return s.qs.filter((q,i)=>a[i]&&a[i].first===q[2]).length};
 const totalQ=S.reduce((n,s)=>n+s.qs.length,0);
@@ -71,7 +71,7 @@ function path(){return LVS().flatMap(order)}
 function home(){
   CTX='目录页：她正在选择要学的课。';
   const all=path(),nx=all.find(l=>!P.done[l.id]);
-  app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>Nova伊诺中文学堂</h1><p>跟着刘老师，从第 1 级一路学到第 12 级，涵盖语文、数学、英语、科学与生物。每一课先听老师讲、再跟老师一起做例题、最后自己试一试；还有课外故事、打字和小游戏陪你稳步成长。</p><a class="cont alt2" href="#exams">考卷中心</a> <a class="cont alt2" href="#roadmap">学习路线</a> <a class="cont alt2" href="#notes">复习本</a> <a class="cont alt2" href="#games">玩小游戏</a> <a class="cont alt2" href="#typing-sec">学打字</a> <span class="stars">已学完 ${all.filter(l=>P.done[l.id]).length} / ${all.length} 课</span>${nx?`<p style="margin:16px 0 0"><a class="cont" href="#l-${nx.id}">继续学习：第${nx.lv}级 · ${nx.t} →</a></p>`:''}</div>${teach('你好！我是刘老师，英文名叫 Jerry。从上往下，一课一课学就好。哪里不懂，就点右下角的“问刘老师”，可以打字，也可以按麦克风说话。')}</div></header>
+  app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>Nova伊诺中文学堂</h1><p>跟着刘老师，从第 1 级一路学到第 12 级，涵盖语文、数学、英语、科学与生物。每一课先听老师讲、再跟老师一起做例题、最后自己试一试；还有课外阅读馆、打字和小游戏陪你稳步成长。</p><a class="cont alt2" href="#reading">课外阅读馆</a> <a class="cont alt2" href="#exams">考卷中心</a> <a class="cont alt2" href="#roadmap">学习路线</a> <a class="cont alt2" href="#notes">复习本</a> <a class="cont alt2" href="#games">玩小游戏</a> <a class="cont alt2" href="#typing-sec">学打字</a> <span class="stars">已学完 ${all.filter(l=>P.done[l.id]).length} / ${all.length} 课</span>${nx?`<p style="margin:16px 0 0"><a class="cont" href="#l-${nx.id}">继续学习：第${nx.lv}级 · ${nx.t} →</a></p>`:''}</div>${teach('你好！我是刘老师，英文名叫 Jerry。从上往下，一课一课学就好。哪里不懂，就点右下角的“问刘老师”，可以打字，也可以按麦克风说话。')}</div></header>
   <main class="wrap"><nav class="lvjump" aria-label="快速跳转级别">${LVS().map(lv=>`<a href="#lv-${lv}">第${lv}级</a>`).join('')}</nav>
   <section class="lvsec" id="typing-sec"><h2 class="h2">辅助课 · 学打字 <small>${TY.filter((L,k)=>P.type[k+1]).length}/${TY.length}</small></h2><p class="note" style="margin-top:0">想在电脑上打中文？先学这一门。会了以后，随时可以回来玩打字游戏。</p>
     <ol class="path">${TY.map((L,k)=>`<li class="${P.type[k+1]?'ok':''}"><a href="#type-${k+1}" style="--c:#0f9b8e"><span class="num">${k+1}</span><span class="tag">打字</span><span class="pt">${L.t}</span><span class="st">${P.type[k+1]?'学会了 ✓':''}</span></a></li>`).join('')}
@@ -864,7 +864,7 @@ function mergeP(a,b){ // 合并两份进度：数字取大，对象逐项合并
 const api=(path,body)=>fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json()).catch(()=>({error:'offline'}));
 let syncT=null;
 window.__sync=()=>{if(!ACC)return;clearTimeout(syncT);syncT=setTimeout(async()=>{const r=await api('save',{token:ACC.token,data:P});if(r.error==='bad_token'){ACC=null;try{localStorage.removeItem(AK)}catch(e){}drawAcct()}},1500)};
-function applyRemote(d){P=mergeP(P,d||{});P.st=P.st||{};P.ls=P.ls||{};P.done=P.done||{};P.ex=P.ex||{};P.math=P.math||{r:0,t:0};P.words=P.words||{r:0,t:0};try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}window.__sync();route()}
+function applyRemote(d){P=mergeP(P,d||{});P.st=P.st||{};P.ls=P.ls||{};P.done=P.done||{};P.ex=P.ex||{};P.read=P.read||{};P.math=P.math||{r:0,t:0};P.words=P.words||{r:0,t:0};try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}window.__sync();route()}
 document.querySelector('.bar nav').insertAdjacentHTML('afterbegin','<button id="acctBtn"></button>');
 document.body.insertAdjacentHTML('beforeend',`<div id="acctBox" class="modal" hidden><div class="pane mbox" role="dialog" aria-label="登录">
 <h3 class="sec" id="acctTitle">登录</h3><div id="acctBody"></div></div></div>`);
@@ -900,11 +900,55 @@ $('acctBox').onclick=e=>{if(e.target.id==='acctBox')$('acctBox').hidden=true};
 drawAcct();
 if(ACC)api('load',{token:ACC.token}).then(r=>{if(r.error==='bad_token'){ACC=null;try{localStorage.removeItem(AK)}catch(e){}drawAcct()}else if(!r.error)applyRemote(r.data)});
 
+/* ---------- 课外阅读馆（不考试 · 图文长见识） ---------- */
+let rCat='全部';
+const RCOL={'科技史':'#1865F2','地理':'#00838F','音乐':'#D9383A','美术':'#D97706','常识':'#2E9E4F','文明':'#6D28D9'};
+function readingHome(){
+  const RS=window.READINGS||[];
+  const cats=['全部','科技史','地理','音乐','美术','常识','文明'];
+  const list=rCat==='全部'?RS:RS.filter(r=>r.cat===rCat);
+  const doneCnt=RS.filter(r=>P.read[r.id]).length;
+  CTX='课外阅读馆：她正在挑选科技史、地理、音乐、美术或生活常识的课外阅读文章。';
+  app.innerHTML=`<main class="wrap"><p class="crumb"><a href="#">目录</a> › 课外阅读馆</p>
+  <h2 class="h2">📚 课外阅读馆 · 不考试，只为好玩和长见识</h2>
+  ${teach('这里全都是课本里不一定考、但一个人知道以后会觉得世界超有趣的故事：科技史、奇妙地理、音乐美术和生活常识！挑你好奇的随便翻，已读完 <b>'+doneCnt+' / '+RS.length+'</b> 篇。')}
+  <div class="filters" style="margin-top:16px">${cats.map(c=>{const n=c==='全部'?RS.length:RS.filter(r=>r.cat===c).length;return `<button data-rc="${c}" aria-pressed="${c===rCat}">${c} <small>(${n})</small></button>`}).join('')}</div>
+  <div class="rgrid">${list.map(r=>`<a class="rcard" href="#read-${r.id}" style="--c:${RCOL[r.cat]||'var(--blue)'}"><div class="rpic">${window.readArt?readArt(r):''}</div><div class="rt"><div><span class="tag">${r.cat}</span>${P.read[r.id]?'<span class="donetag">读过了 ✓</span>':''}</div><h3>${r.t}</h3><p>${r.hook}</p></div></a>`).join('')}</div>
+  <div class="nav"><a href="#">← 回到目录</a><a href="#exams">去考卷中心 →</a></div></main>`;
+  app.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{rCat=b.dataset.rc;readingHome()});
+}
+function readArticle(id){
+  const RS=window.READINGS||[],idx=RS.findIndex(r=>r.id===id),r=RS[idx];
+  if(!r){readingHome();return}
+  const prev=RS[idx-1],next=RS[idx+1];
+  CTX=`课外阅读《${r.t}》（${r.cat}）：${plain(r.body.join(' '))} 冷知识：${r.fact}`;
+  app.innerHTML=`<main class="wrap" style="--c:${RCOL[r.cat]||'var(--blue)'}"><p class="crumb"><a href="#">目录</a> › <a href="#reading">课外阅读馆</a> › ${r.cat}</p>
+  <article class="pane"><span class="tag">${r.cat}</span><h2 class="h2" style="margin-top:8px">${r.t}</h2>
+  <p class="lead" style="margin-top:4px">${r.hook}</p>
+  <div class="rartwrap">${window.readArt?readArt(r):''}</div>
+  <div class="row"><button class="alt sm" id="rSay">🔊 听刘老师读这篇文章</button><button class="alt sm" id="rStop">停止朗读</button></div>
+  <div class="rbody">${r.body.map(p=>`<p>${p}</p>`).join('')}</div>
+  <div class="whyfun"><b>💡 你知道吗？</b>${r.fact}</div>
+  <div class="rlook"><b>🔍 现实里看一看：</b>${r.look}</div>
+  <div class="finish" style="margin-top:18px" id="rFin"></div>
+  </article>
+  <div class="nav"><a href="#reading">← 回到课外阅读馆</a>${prev?`<a href="#read-${prev.id}">← 上一篇：${prev.t.slice(0,12)}…</a>`:''}${next?`<a href="#read-${next.id}">下一篇：${next.t.slice(0,12)}… →</a>`:''}</div></main>`;
+  const drawF=()=>{
+    $('rFin').innerHTML=P.read[r.id]?`<div class="done fun">这一篇读完啦 ✓ 见识又长了一点！</div>`:`<button class="go" id="rDone">这一篇我读完了 ✓</button>`;
+    const b=$('rDone');if(b)b.onclick=()=>{P.read[r.id]=1;save();drawF()};
+  };
+  drawF();
+  $('rSay').onclick=()=>say(plain(r.t+'。'+r.body.join(' ')+' 你知道吗？'+r.fact));
+  $('rStop').onclick=hush;
+}
+
 /* ---------- 路由 ---------- */
 function route(){hush();const h=location.hash.slice(1);const s=S.find(x=>x.id===h);
   const ls=h.startsWith('l-')&&LS.find(x=>x.id===h.slice(2));
   if(h==='roadmap'){roadmap();scrollTo(0,0);return}
   if(h==='exams'){examCenter();scrollTo(0,0);return}
+  if(h==='reading'){readingHome();scrollTo(0,0);return}
+  const rm=h.match(/^read-(r\d+)$/);if(rm){readArticle(rm[1]);scrollTo(0,0);return}
   const pm=h.match(/^paper-([\w-]+)$/);if(pm){stagePaper(pm[1]);scrollTo(0,0);return}
   const em=h.match(/^exam-([1-9]\d*)-([0-4]|all)$/),mm=h.match(/^math-([1-9]\d*)$/),wm=h.match(/^words-([1-9]\d*)$/),lm=h.match(/^lv-([1-9]\d*)$/),gm=h.match(/^game-(\w+)$/);
   const nm=h.match(/^notes(?:-([1-9]\d*))?$/);if(nm){notes(nm[1]?+nm[1]:0);scrollTo(0,0);return}

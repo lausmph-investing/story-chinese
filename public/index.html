@@ -347,6 +347,18 @@ a.wlnk:hover{text-decoration:underline solid;background:light-dark(#EFF6FF,#1E3A
 .whyq{font-size:20px;color:var(--navy);margin:4px 0 12px;line-height:1.4}
 .whybody p{margin:0 0 10px;font-size:16px;line-height:1.85;color:var(--ink)}
 .whyfun{background:light-dark(#FFFBEB,#2C2312);border:1.5px solid light-dark(#FDE68A,#78350F);border-radius:12px;padding:10px 14px;font-size:14px;color:light-dark(#78350F,#FDE68A);margin-top:6px;line-height:1.65}
+/* 课外阅读馆 */
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px;margin-top:16px}
+.rcard{display:flex;flex-direction:column;background:var(--card);border:1.5px solid var(--line);border-bottom-width:3px;border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s,border-color .15s,box-shadow .15s}
+.rcard:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 10px 24px rgba(10,42,102,.08)}
+.rcard .rpic svg{width:100%;height:auto;display:block}
+.rcard .rt{padding:14px 16px 16px;flex:1;display:flex;flex-direction:column;gap:6px}
+.rcard h3{font-size:18px;line-height:1.35;color:var(--navy)}
+.rcard p{margin:0;font-size:14px;color:var(--soft);line-height:1.55}
+.rartwrap{border-radius:18px;overflow:hidden;border:1.5px solid var(--line);margin:12px auto 16px;max-width:680px}
+.rartwrap svg{width:100%;height:auto;display:block}
+.rbody p{font-size:17px;line-height:1.95;margin:0 0 14px;color:var(--ink)}
+.rlook{margin-top:10px;background:light-dark(#EFF6FF,#1E293B);border:1.5px solid light-dark(#BFDBFE,#334155);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--navy);line-height:1.65}
 </style>
 </head>
 <body>
@@ -398,11 +410,12 @@ a.wlnk:hover{text-decoration:underline solid;background:light-dark(#EFF6FF,#1E3A
 <script src="gbio.js?v=29"></script>
 <script src="gext.js?v=38"></script>
 <script src="papers.js?v=38"></script>
+<script src="read.js?v=39"></script>
 <script src="art.js?v=29"></script>
 <script src="deep.js?v=36"></script>
 <script src="why.js?v=37"></script>
 <script src="typing.js?v=29"></script>
 <script src="games2.js?v=29"></script>
-<script src="app.js?v=38"></script>
+<script src="app.js?v=39"></script>
 </body>
 </html>
