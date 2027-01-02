@@ -71,7 +71,7 @@ function path(){return LVS().flatMap(order)}
 function home(){
   CTX='目录页：她正在选择要学的课。';
   const all=path(),nx=all.find(l=>!P.done[l.id]);
-  app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>Nova伊诺中文学堂</h1><p>跟着刘老师，从第 1 级一路学到第 12 级，涵盖语文、数学、英语、科学与生物。每一课先听老师讲、再跟老师一起做例题、最后自己试一试；还有课外故事、打字和小游戏陪你稳步成长。</p><a class="cont alt2" href="#games">玩小游戏</a> <a class="cont alt2" href="#typing-sec">学打字</a> <a class="cont alt2" href="#roadmap">学习路线</a> <a class="cont alt2" href="#notes">复习本</a> <span class="stars">已学完 ${all.filter(l=>P.done[l.id]).length} / ${all.length} 课</span>${nx?`<p style="margin:16px 0 0"><a class="cont" href="#l-${nx.id}">继续学习：第${nx.lv}级 · ${nx.t} →</a></p>`:''}</div>${teach('你好！我是刘老师，英文名叫 Jerry。从上往下，一课一课学就好。哪里不懂，就点右下角的“问刘老师”，可以打字，也可以按麦克风说话。')}</div></header>
+  app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>Nova伊诺中文学堂</h1><p>跟着刘老师，从第 1 级一路学到第 12 级，涵盖语文、数学、英语、科学与生物。每一课先听老师讲、再跟老师一起做例题、最后自己试一试；还有课外故事、打字和小游戏陪你稳步成长。</p><a class="cont alt2" href="#exams">考卷中心</a> <a class="cont alt2" href="#roadmap">学习路线</a> <a class="cont alt2" href="#notes">复习本</a> <a class="cont alt2" href="#games">玩小游戏</a> <a class="cont alt2" href="#typing-sec">学打字</a> <span class="stars">已学完 ${all.filter(l=>P.done[l.id]).length} / ${all.length} 课</span>${nx?`<p style="margin:16px 0 0"><a class="cont" href="#l-${nx.id}">继续学习：第${nx.lv}级 · ${nx.t} →</a></p>`:''}</div>${teach('你好！我是刘老师，英文名叫 Jerry。从上往下，一课一课学就好。哪里不懂，就点右下角的“问刘老师”，可以打字，也可以按麦克风说话。')}</div></header>
   <main class="wrap"><nav class="lvjump" aria-label="快速跳转级别">${LVS().map(lv=>`<a href="#lv-${lv}">第${lv}级</a>`).join('')}</nav>
   <section class="lvsec" id="typing-sec"><h2 class="h2">辅助课 · 学打字 <small>${TY.filter((L,k)=>P.type[k+1]).length}/${TY.length}</small></h2><p class="note" style="margin-top:0">想在电脑上打中文？先学这一门。会了以后，随时可以回来玩打字游戏。</p>
     <ol class="path">${TY.map((L,k)=>`<li class="${P.type[k+1]?'ok':''}"><a href="#type-${k+1}" style="--c:#0f9b8e"><span class="num">${k+1}</span><span class="tag">打字</span><span class="pt">${L.t}</span><span class="st">${P.type[k+1]?'学会了 ✓':''}</span></a></li>`).join('')}
@@ -85,7 +85,7 @@ function home(){
     <li class="opt"><a href="#words-${lv}" style="--c:var(--red)"><span class="num">练</span><span class="tag">练习</span><span class="pt">字词练习：拼音、偏旁、组词、选词填空</span></a></li>
     <li class="opt"><a href="#notes-${lv}" style="--c:var(--blue)"><span class="num">记</span><span class="tag">复习</span><span class="pt">第${lv}级复习本：所有要点和例子</span></a></li>
     </ol>
-    <details class="testme"><summary>这一级学完了，想测一测自己？（可选）</summary><p class="note" style="margin:6px 0 10px">不限时间。做完可以对答案，错的题老师会讲，还会告诉你回去复习哪一课。</p><ol class="path">${EXS.map((sb,k)=>LS.some(l=>l.lv===lv&&l.sub===sb)?`<li class="opt"><a href="#exam-${lv}-${k}" style="--c:#1f9d55"><span class="num">测</span><span class="tag">自测</span><span class="pt">第${lv}级${sb}自测</span><span class="st">${P.ex[lv+sb]!=null?'做过了':''}</span></a></li>`:'').join('')}</ol></details>
+    <details class="testme"><summary>这一级学完了，想做考卷测一测？（分科卷 + 综合期末卷，支持打印）</summary><p class="note" style="margin:6px 0 10px">不限时间。做完自动打分、错题逐道讲解，并列出需要回去复习的课；也可以去 <a href="#exams">考卷中心</a> 刷阶段综合大卷。</p><ol class="path">${EXS.map((sb,k)=>LS.some(l=>l.lv===lv&&l.sub===sb)?`<li class="opt"><a href="#exam-${lv}-${k}" style="--c:${SUBC[sb]}"><span class="num">卷</span><span class="tag">${sb}</span><span class="pt">第${lv}级${sb}单元卷</span><span class="st">${P.ex[lv+sb]!=null?'最高 '+P.ex[lv+sb]+' 分':''}</span></a></li>`:'').join('')}<li class="opt"><a href="#exam-${lv}-all" style="--c:var(--navy)"><span class="num">综</span><span class="tag">综合卷</span><span class="pt">第${lv}级全科综合期末卷</span><span class="st">${P.ex[lv+'全科综合']!=null?'最高 '+P.ex[lv+'全科综合']+' 分':''}</span></a></li></ol></details>
     </section>`}).join('')}
   <section class="lvsec" id="games"><h2 class="h2">玩一玩</h2><p>学累了？来玩个小游戏，也能长本领。</p>
   <div class="tiles">${Object.entries(GAMES).map(([k,g])=>`<a class="tile" href="#game-${k}" style="--c:${g.c}"><span class="big fun">${g.t}</span><span>${g.d}${g.best()?`<br><small>${g.best()}</small>`:''}</span></a>`).join('')}</div></section>
@@ -368,54 +368,100 @@ function notes(lv){
   $('print').onclick=()=>{try{window.print()}catch(e){}};
 }
 
-/* ---------- 考试卷 ---------- */
+/* ---------- 考卷中心与考试卷 ---------- */
 const EXG={1:['20以内加减'],2:['100以内加减','乘法口诀'],3:['除法','有余数的除法','三位数乘一位数','认钟表','应用题'],4:['三位数乘一位数','小数加减','有余数的除法','应用题'],5:['小数乘法','解方程','小数加减','应用题'],6:['百分数','圆的周长','圆的面积','解方程'],7:['有理数运算','一元一次方程','乘方和平方根'],8:['勾股定理','一次函数','乘方和平方根','一元一次方程'],9:['一元二次方程','一次函数','勾股定理'],10:['对数运算','向量数量积','一元二次方程'],11:['等差数列','等比数列','向量数量积','对数运算'],12:['简单求导','等差数列','等比数列','对数运算']};
 const EXS=['语文','数学','科学','英语','生物'];
 P.ex=P.ex||{};
 let E=null;
 function makePaper(lv,sb){
   const qs=[];
+  if(sb==='全科综合'){
+    const bySub=EXS.map(s=>shuffle(LS.filter(l=>l.lv===lv&&l.sub===s).flatMap(l=>l.qs.map(q=>({type:'mc',q:`【${l.sub}】`+q[0],opts:q[1],ans:q[2],how:q[3],from:l}))))).filter(a=>a.length);
+    let idx=0;while(qs.length<20&&bySub.some(a=>a.length>idx)){for(const a of bySub){if(a[idx]&&qs.length<20)qs.push(a[idx])}idx++}
+    const g=EXG[lv];if(g)for(let k=0;k<4;k++){const c=GEN[g[k%g.length]]();qs.push({type:'fill',q:'【数学计算】'+c.q,ans:c.ans,labels:c.labels||['答案'],how:c.how,neg:c.neg})}
+    return qs;
+  }
   const lq=LS.filter(l=>l.lv===lv&&l.sub===sb).flatMap(l=>l.qs.map(q=>({type:'mc',q:q[0],opts:q[1],ans:q[2],how:q[3],from:l})));
-  qs.push(...shuffle(lq));
-  if(sb==='语文'){for(let k=0;k<8;k++){let c;for(let t=0;t<6&&!(c&&c.ans>=0&&c.opts.length===3);t++)c=pick(WGEN)();qs.push({type:'mc',q:c.q,opts:c.opts,ans:c.ans,how:c.how})}}
+  qs.push(...shuffle(lq).slice(0,22));
+  if(sb==='语文'){for(let k=0;k<6;k++){let c;for(let t=0;t<6&&!(c&&c.ans>=0&&c.opts.length===3);t++)c=pick(WGEN)();qs.push({type:'mc',q:c.q,opts:c.opts,ans:c.ans,how:c.how})}}
   if(sb==='数学'){const g=EXG[lv];for(let k=0;k<8;k++){const c=GEN[g[k%g.length]]();qs.push({type:'fill',q:c.q,ans:c.ans,labels:c.labels||['答案'],how:c.how,neg:c.neg})}}
-  if(sb==='科学'){const sq=S.filter(s=>s.sub!=='数学').flatMap(s=>s.qs.map(q=>({type:'mc',q:q[0],opts:q[1],ans:q[2],how:q[3],story:s})));qs.push(...shuffle(sq).slice(0,4))}
+  if(sb==='科学'&&lv<=6){const sq=S.filter(s=>s.sub!=='数学').flatMap(s=>s.qs.map(q=>({type:'mc',q:q[0],opts:q[1],ans:q[2],how:q[3],story:s})));qs.push(...shuffle(sq).slice(0,4))}
   return qs;
 }
+function makeStagePaper(cfg){
+  const qs=[];
+  const pool=LS.filter(l=>cfg.lvs.includes(l.lv)&&cfg.subs.includes(l.sub)).flatMap(l=>l.qs.map(q=>({type:'mc',q:`【第${l.lv}级】`+q[0],opts:q[1],ans:q[2],how:q[3],from:l})));
+  const mcTarget=Math.max(10,(cfg.count||20)-(cfg.extraMath||0)-(cfg.extraWords||0));
+  qs.push(...shuffle(pool).slice(0,mcTarget));
+  if(cfg.extraWords){for(let k=0;k<cfg.extraWords;k++){let c;for(let t=0;t<6&&!(c&&c.ans>=0&&c.opts.length===3);t++)c=pick(WGEN)();qs.push({type:'mc',q:'【字词运用】'+c.q,opts:c.opts,ans:c.ans,how:c.how})}}
+  if(cfg.extraMath){const gens=cfg.lvs.flatMap(v=>EXG[v]||[]);for(let k=0;k<cfg.extraMath;k++){const c=GEN[pick(gens)]();qs.push({type:'fill',q:'【计算题】'+c.q,ans:c.ans,labels:c.labels||['答案'],how:c.how,neg:c.neg})}}
+  return qs;
+}
+function examCenter(){
+  CTX='考卷中心：她在选择要做的阶段综合模拟卷或分科单元卷。';
+  const sp=window.STAGE_PAPERS||[];
+  app.innerHTML=`<main class="wrap"><p class="crumb"><a href="#">目录</a> › 考卷中心</p>
+  <h2 class="h2">📝 考卷中心 · 单元卷与阶段综合仿真卷</h2>
+  ${teach('这里收集了从小学到高中的全部考卷！不限时间，每次点“再换一套新题”都会重新组卷；考完自动判分、逐题讲错因，还能点“打印这张卷子”用纸笔练习！')}
+  ${sp.map(g=>`<section class="lvsec" style="margin-top:24px"><h3 class="sec" style="border-left:5px solid ${g.color};padding-left:10px">${g.stage}</h3>
+  <div class="exgrid">${g.items.map(it=>`<a class="lcard" href="#paper-${it.id}" style="--c:${SUBC[it.sub]||g.color}"><span class="tag">${it.sub}</span>${P.ex['p:'+it.id]!=null?`<span class="donetag">最高 ${P.ex['p:'+it.id]} 分 ✓</span>`:''}<h3>${it.title}</h3><p>${it.desc}（共 ${it.count} 题）</p></a>`).join('')}</div></section>`).join('')}
+  <section class="lvsec"><h3 class="sec">分级别单元卷与期末综合卷（第 1–12 级）</h3>
+  <div class="exgrid">${LVS().map(lv=>`<div class="pane exlv"><h3>第${lv}级 · ${LVN[lv]}</h3>
+  ${EXS.map((sb,k)=>LS.some(l=>l.lv===lv&&l.sub===sb)?`<a class="exbtn" href="#exam-${lv}-${k}" style="--c:${SUBC[sb]}"><span>${sb}单元卷</span><small>${P.ex[lv+sb]!=null?'最高 '+P.ex[lv+sb]+' 分':'开始 →'}</small></a>`:'').join('')}
+  <a class="exbtn" href="#exam-${lv}-all" style="--c:var(--navy)"><span>全科综合期末卷</span><small>${P.ex[lv+'全科综合']!=null?'最高 '+P.ex[lv+'全科综合']+' 分':'开始 →'}</small></a>
+  </div>`).join('')}</div></section>
+  <div class="nav"><a href="#">← 回到目录</a><a href="#notes">去看复习本 →</a></div></main>`;
+}
+function stagePaper(id){
+  const cfg=(window.STAGE_PAPERS||[]).flatMap(g=>g.items).find(x=>x.id===id);
+  if(!cfg){examCenter();return}
+  runExam({key:'p:'+cfg.id,title:cfg.title,sub:cfg.sub,crumb:'<a href="#exams">考卷中心</a> › 阶段综合卷',backHref:'#exams',backTxt:'← 回到考卷中心',build:()=>makeStagePaper(cfg)});
+}
 function exam(lv,sb){
-  if(!E||E.lv!==lv||E.sb!==sb||E.done&&E.fresh)E={lv,sb,qs:makePaper(lv,sb),a:{},t0:Date.now(),done:false};
+  const idx=EXS.indexOf(sb);
+  const nextHref=sb==='全科综合'?(LVS().includes(lv+1)?`#lv-${lv+1}`:'#exams'):(idx>=0&&idx<EXS.length-1&&LS.some(l=>l.lv===lv&&l.sub===EXS[idx+1])?`#exam-${lv}-${idx+1}`:`#exam-${lv}-all`);
+  const nextTxt=sb==='全科综合'?(LVS().includes(lv+1)?`去第${lv+1}级 →`:'去考卷中心 →'):(idx>=0&&idx<EXS.length-1&&LS.some(l=>l.lv===lv&&l.sub===EXS[idx+1])?`下一份：${EXS[idx+1]}单元卷 →`:`下一份：第${lv}级全科综合期末卷 →`);
+  runExam({key:lv+sb,title:`第${lv}级 · ${sb}${sb==='全科综合'?'期末卷':'单元卷'}`,sub:sb,crumb:`<a href="#lv-${lv}">第${lv}级</a> › <a href="#exams">考卷中心</a>`,backHref:`#lv-${lv}`,backTxt:`← 回到第${lv}级`,nextHref,nextTxt,build:()=>makePaper(lv,sb)});
+}
+function runExam(opt){
+  if(!E||E.key!==opt.key||(E.done&&E.fresh))E={key:opt.key,qs:opt.build(),a:{},t0:Date.now(),done:false};
   E.fresh=false;
-  CTX=`第${lv}级${sb}自测。${E.done?'已经对完答案，可以讲解错题。题目：'+E.qs.map((q,i)=>(i+1)+'. '+plain(q.q)+' 正确答案：'+(q.type==='mc'?q.opts[q.ans]:ansTxt(q))).join('；'):'正在自测中：请不要直接告诉她答案，可以提醒相关知识点、引导她思考，对完答案后再详细讲解。'}`;
+  CTX=`${opt.title}。${E.done?'已经对完答案，可以讲解错题。题目：'+E.qs.map((q,i)=>(i+1)+'. '+plain(q.q)+' 正确答案：'+(q.type==='mc'?q.opts[q.ans]:ansTxt(q))).join('；'):'正在做考卷中：请不要直接告诉她答案，可以提醒相关知识点、引导她思考，对完答案后再详细讲解。'}`;
   const n=E.qs.length,per=100/n;
+  const doneCnt=()=>E.qs.filter((q,i)=>E.a[i]!=null&&(q.type==='mc'||(E.a[i]||[]).some(v=>v!==''))).length;
   const body=E.qs.map((q,i)=>{
     const st=E.a[i];
     let inner;
     if(q.type==='mc')inner=`<div class="opts">${q.opts.map((o,j)=>{let c='';if(E.done){if(j===q.ans)c='right';else if(st===j)c='wrong'}else if(st===j)c='picked';return `<button data-i="${i}" data-o="${j}" class="${c}" ${E.done?'disabled':''}>${'ABCD'[j]}. ${o}</button>`}).join('')}</div>`;
     else inner=`<div class="mform">${q.labels.map((l,k)=>`<label>${l}<input data-i="${i}" data-k="${k}" inputmode="${q.neg?'text':'decimal'}" autocomplete="off" value="${st&&st[k]!=null?esc(String(st[k])):''}" ${E.done?'disabled':''}></label>`).join('')}</div>`;
     const ok=E.done&&right(q,st);
-    const res=E.done?(ok?`<div class="fb ok">✓ 答对了</div>`:teach(`正确答案：${q.type==='mc'?q.opts[q.ans]:ansTxt(q)}。${q.how}${q.from?`<br><a href="#l-${q.from.id}">复习：${q.from.t}</a>`:''}${q.story?`<br><a href="#${q.story.id}">复习故事：${q.story.title}</a>`:''}`)):'';
+    const res=E.done?(ok?`<div class="fb ok">✓ 答对了</div>`:teach(`正确答案：${q.type==='mc'?q.opts[q.ans]:ansTxt(q)}。${q.how}${q.from?`<br><a href="#l-${q.from.id}">回去复习：第${q.from.lv}级 · ${q.from.t} →</a>`:''}${q.story?`<br><a href="#${q.story.id}">复习故事：${q.story.title}</a>`:''}`)):'';
     return `<li class="q exq${E.done?(ok?' good':' bad'):''}"><p>${q.q}</p>${inner}${res}</li>`;
   }).join('');
   let head;
-  if(E.done){const sc=E.score;const wrongL=[...new Set(E.qs.filter((q,i)=>q.from&&!right(q,E.a[i])).map(q=>q.from.t))];
-    head=`<div class="score"><span class="big fun">答对 ${E.qs.filter((q,i)=>right(q,E.a[i])).length} / ${n}</span><span>下面每道错题都有讲解</span></div>${teach(sc>=90?'太棒了！你学得真扎实！':sc>=70?'不错哦！看看下面的错题讲解，弄懂了就是你的了。':'没关系，自测就是为了找到还不会的地方。'+(wrongL.length?'先去复习：'+wrongL.join('、')+'。':'看看下面的讲解吧。'))}`}
-  else head=`<div class="exbar"><span>共 ${n} 题 · 不限时间，慢慢想</span><span>做完点最下面的“对答案”</span></div>`;
-  app.innerHTML=`<main class="wrap exam" style="--c:${SUBC[sb]}"><p class="crumb"><a href="#lv-${lv}">目录</a> › 第${lv}级 › 测一测</p><h2 class="h2">第${lv}级 · ${sb}自测</h2>
-  <p class="printonly">姓名：＿＿＿＿＿＿　日期：＿＿＿＿＿＿　得分：＿＿＿＿</p>
+  if(E.done){
+    const sc=E.score,okN=E.qs.filter((q,i)=>right(q,E.a[i])).length;
+    const grade=sc>=90?'优秀 ⭐':sc>=80?'良好 👍':sc>=60?'及格 ✓':'继续加油 💪';
+    const wrongMap=new Map();E.qs.forEach((q,i)=>{if(q.from&&!right(q,E.a[i]))wrongMap.set(q.from.id,q.from)});
+    const wrongLinks=[...wrongMap.values()].map(l=>`<a class="wchip" href="#l-${l.id}">复习：第${l.lv}级 · ${esc(l.t)} →</a>`).join('');
+    head=`<div class="pane" style="margin-bottom:16px"><div class="score"><span class="big fun">${sc} 分</span><span>${grade} · 答对 ${okN} / ${n} 题</span></div>${teach(sc>=90?'太棒了！你学得非常扎实，继续保持！':sc>=75?'成绩不错哦！把下面几道错题的讲解看懂，就能冲满分！':'没关系，做考卷就是帮我们把还没掌握牢的知识点找出来。跟着下面薄弱课清单回去再看一遍，下次一定大进步！')}${wrongLinks?`<h4 class="subh">📌 本次错题对应复习课（点标题直接回去学）</h4><div class="wchips">${wrongLinks}</div>`:''}</div>`;
+  } else head=`<div class="exbar"><span>共 ${n} 题 · 已答 <b id="exCnt">${doneCnt()}</b> / ${n} 题</span><span id="clock">不限时间，慢慢想</span></div>`;
+  app.innerHTML=`<main class="wrap exam" style="--c:${SUBC[opt.sub]||'var(--blue)'}"><p class="crumb">${opt.crumb}</p><h2 class="h2">${opt.title}</h2>
+  <p class="printonly">姓名：＿＿＿＿＿＿　日期：＿＿＿＿＿＿　得分：＿＿＿＿ / 100</p>
   ${head}<ol class="exlist">${body}</ol>
-  <div class="row noprint">${E.done?`<button class="go" id="again">再做一套新题</button>`:`<button class="go" id="submit">做完了，对答案</button>`}<button class="alt" id="print">打印这张卷子</button></div>
-  <div class="nav noprint"><a href="#lv-${lv}">← 回到目录</a>${EXS.indexOf(sb)<EXS.length-1&&LS.some(l=>l.lv===lv&&l.sub===EXS[EXS.indexOf(sb)+1])?`<a href="#exam-${lv}-${EXS.indexOf(sb)+1}">下一份：${EXS[EXS.indexOf(sb)+1]}自测 →</a>`:LVS().includes(lv+1)?`<a href="#lv-${lv+1}">去第${lv+1}级 →</a>`:''}</div></main>`;
-  app.querySelectorAll('.exam [data-o]').forEach(b=>b.onclick=()=>{E.a[+b.dataset.i]=+b.dataset.o;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('picked',x===b))});
-  app.querySelectorAll('.exam input[data-i]').forEach(inp=>inp.oninput=()=>{const i=+inp.dataset.i;(E.a[i]=E.a[i]||[])[+inp.dataset.k]=inp.value});
+  <div class="row noprint">${E.done?`<button class="go" id="again">再换一套新题</button>`:`<button class="go" id="submit">做完了，交卷对答案</button>`}<button class="alt" id="print">🖨️ 打印这张卷子</button><a class="alt" href="#exams" style="text-decoration:none;display:inline-flex;align-items:center;padding:8px 16px;border-radius:12px">换其他考卷</a></div>
+  <div class="nav noprint"><a href="${opt.backHref}">${opt.backTxt}</a>${opt.nextHref?`<a href="${opt.nextHref}">${opt.nextTxt}</a>`:''}</div></main>`;
+  app.querySelectorAll('.exam [data-o]').forEach(b=>b.onclick=()=>{E.a[+b.dataset.i]=+b.dataset.o;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('picked',x===b));if($('exCnt'))$('exCnt').textContent=doneCnt()});
+  app.querySelectorAll('.exam input[data-i]').forEach(inp=>inp.oninput=()=>{const i=+inp.dataset.i;(E.a[i]=E.a[i]||[])[+inp.dataset.k]=inp.value;if($('exCnt'))$('exCnt').textContent=doneCnt()});
   const pr=$('print');pr.onclick=()=>{try{window.print()}catch(e){}};
-  if(E.done){$('again').onclick=()=>{E.fresh=true;exam(lv,sb);scrollTo(0,0)};return}
+  if(E.done){$('again').onclick=()=>{E.fresh=true;runExam(opt);scrollTo(0,0)};return}
   $('submit').onclick=()=>{
-    const left=E.qs.filter((q,i)=>E.a[i]==null||(q.type==='fill'&&!(E.a[i]||[]).some(v=>v!==''))).length;
-    if(left&&!$('submit').dataset.sure){$('submit').dataset.sure=1;$('submit').textContent=`还有 ${left} 题没做，确定对答案吗？`;return}
+    const left=n-doneCnt();
+    if(left&&!$('submit').dataset.sure){$('submit').dataset.sure=1;$('submit').textContent=`还有 ${left} 题没做，确定交卷吗？`;return}
     E.done=true;E.secs=(Date.now()-E.t0)/1000;
     E.score=Math.round(E.qs.filter((q,i)=>right(q,E.a[i])).length*per);
-    const k=lv+sb;P.ex[k]=Math.max(P.ex[k]||0,E.score);save();
-    exam(lv,sb);scrollTo(0,0);
+    P.ex[opt.key]=Math.max(P.ex[opt.key]||0,E.score);save();
+    runExam(opt);scrollTo(0,0);
   };
   clearInterval(window.__clk);window.__clk=setInterval(()=>{const c=$('clock');if(!c||E.done){clearInterval(window.__clk);return}const s=Math.floor((Date.now()-E.t0)/1000);c.textContent=`用时 ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},1000);
 }
@@ -858,11 +904,13 @@ if(ACC)api('load',{token:ACC.token}).then(r=>{if(r.error==='bad_token'){ACC=null
 function route(){hush();const h=location.hash.slice(1);const s=S.find(x=>x.id===h);
   const ls=h.startsWith('l-')&&LS.find(x=>x.id===h.slice(2));
   if(h==='roadmap'){roadmap();scrollTo(0,0);return}
-  const em=h.match(/^exam-([1-9]\d*)-([0-4])$/),mm=h.match(/^math-([1-9]\d*)$/),wm=h.match(/^words-([1-9]\d*)$/),lm=h.match(/^lv-([1-9]\d*)$/),gm=h.match(/^game-(\w+)$/);
+  if(h==='exams'){examCenter();scrollTo(0,0);return}
+  const pm=h.match(/^paper-([\w-]+)$/);if(pm){stagePaper(pm[1]);scrollTo(0,0);return}
+  const em=h.match(/^exam-([1-9]\d*)-([0-4]|all)$/),mm=h.match(/^math-([1-9]\d*)$/),wm=h.match(/^words-([1-9]\d*)$/),lm=h.match(/^lv-([1-9]\d*)$/),gm=h.match(/^game-(\w+)$/);
   const nm=h.match(/^notes(?:-([1-9]\d*))?$/);if(nm){notes(nm[1]?+nm[1]:0);scrollTo(0,0);return}
   const tm=h.match(/^type-(\d+)$/);if(tm){typing(+tm[1]);return}if(h==='typing'){typingHome();scrollTo(0,0);return}
   if(gm&&GAMES[gm[1]]){GAMES[gm[1]].run();scrollTo(0,0);return}
-  if(s)story(s);else if(ls)lesson(ls);else if(em)exam(+em[1],EXS[+em[2]]);else if(mm)math(+mm[1]);else if(wm)words(+wm[1]);
+  if(s)story(s);else if(ls)lesson(ls);else if(em)exam(+em[1],em[2]==='all'?'全科综合':EXS[+em[2]]);else if(mm)math(+mm[1]);else if(wm)words(+wm[1]);
   else{home();if(lm){const el=$('lv-'+lm[1]);if(el){el.scrollIntoView();return}}}
   if(!s&&!ls)scrollTo(0,0)}
 let py=true;try{py=localStorage.getItem(KEY+'-py')!=='0'}catch(e){}

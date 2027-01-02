@@ -20,7 +20,7 @@ window.lessonArt = function(l) {
   const rawEx = (l.ex && l.ex[0] && l.ex[0][0]) ? String(l.ex[0][0]).replace(/<[^>]+>/g, '') : l.t;
   const chip = rawEx.length > 18 ? rawEx.slice(0, 17) + '…' : rawEx;
   const subLabel = `第${l.lv}级 · ${l.sub}`;
-  const titleShort = l.t.length > 15 ? l.t.slice(0, 14) + '…' : l.t;
+  const titleShort = l.t.length > 13 ? l.t.slice(0, 12) + '…' : l.t;
 
   /* 场景选择（画在右侧 360..620 区域，左侧 24..345 放结构化知识卡片） */
   let scene = '';
